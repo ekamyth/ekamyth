@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/ekamyth/ekamyth/discussions
+    about: Ask a question or suggest a feature in Discussions.
+  - name: Security issue
+    url: https://github.com/ekamyth/ekamyth/security/advisories/new
+    about: Report security issues privately.

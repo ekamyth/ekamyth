@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in Agent OS doesn't work as expected
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: "Security issue? Don't file it here. Use the Security tab's \"Report a vulnerability\". Remove tokens, paths and prompts from anything you paste."
+  - type: input
+    id: version
+    attributes: {label: "Agent OS version", description: "Output of `hero --version`"}
+    validations: {required: true}
+  - type: input
+    id: os
+    attributes: {label: "OS and chip", placeholder: "macOS 26.2, Apple Silicon"}
+    validations: {required: true}
+  - type: dropdown
+    id: agent
+    attributes: {label: "Agent", options: ["Claude Code", "Codex", "Both", "Other / none"]}
+  - type: textarea
+    id: what
+    attributes: {label: "What happened, and what you expected"}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: "Steps to reproduce"}
+  - type: textarea
+    id: logs
+    attributes: {label: "Relevant output (secrets removed)", render: text}

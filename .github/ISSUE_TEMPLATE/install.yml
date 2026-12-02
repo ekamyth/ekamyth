@@ -1,0 +1,15 @@
+name: Install problem
+description: The installer or an upgrade failed
+labels: [install, needs-triage]
+body:
+  - type: input
+    id: os
+    attributes: {label: "OS, version and chip", placeholder: "macOS 13.6, Intel"}
+    validations: {required: true}
+  - type: input
+    id: cmd
+    attributes: {label: "Command you ran", value: "curl -fsSL https://install.ekamyth.ai/install.sh | sh"}
+  - type: textarea
+    id: tail
+    attributes: {label: "The last 20 lines the installer printed (check them for anything private first)", render: text}
+    validations: {required: true}

@@ -1,0 +1,70 @@
+{
+  "schema": "hero.public_rates.v1",
+  "as_of": "2026-09-09",
+  "status": "public_list",
+  "note": "Publicly listed API rates, USD per million tokens, standard tier. ESTIMATES — not invoiced rates. Reconciled figures require HERO_BILLING_RATES.",
+  "sources": {
+    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "openai": "https://openai.com/api/pricing/",
+    "google": "https://ai.google.dev/gemini-api/docs/pricing"
+  },
+  "models": {
+    "claude-fable-5":     {"in_per_mtok": 10.0, "out_per_mtok": 50.0, "cache_read_per_mtok": 1.00, "cache_creation_per_mtok": 12.5, "cache_creation_1h_per_mtok": 20.0,  "vendor": "anthropic", "as_of": "2026-09-27", "source": "https://platform.claude.com/docs/en/about-claude/pricing"},
+    "claude-fable-5-1":   {"in_per_mtok": 10.0, "out_per_mtok": 50.0, "cache_read_per_mtok": 0.25, "cache_creation_per_mtok": 12.5, "cache_creation_1h_per_mtok": 20.0,  "vendor": "anthropic", "as_of": "2026-09-27", "source": "https://platform.claude.com/docs/en/about-claude/pricing"},
+    "claude-fable-5-2":   {"in_per_mtok": 8.0, "out_per_mtok": 40.0, "cache_read_per_mtok": 0.20, "cache_creation_per_mtok": 10.0, "cache_creation_1h_per_mtok": 16.0,  "vendor": "anthropic", "as_of": "2026-11-10", "source": "https://platform.claude.com/docs/en/about-claude/pricing"},
+    "claude-opus-5-5":    {"in_per_mtok": 4.0,  "out_per_mtok": 20.0, "cache_read_per_mtok": 0.20, "cache_creation_per_mtok": 5.0,  "cache_creation_1h_per_mtok": 8.0,   "vendor": "anthropic", "as_of": "2026-09-27", "source": "https://platform.claude.com/docs/en/about-claude/pricing"},
+    "claude-opus-5":      {"in_per_mtok": 5.0,  "out_per_mtok": 25.0, "cache_read_per_mtok": 0.50, "cache_creation_per_mtok": 6.25, "cache_creation_1h_per_mtok": 10.0,  "vendor": "anthropic"},
+    "claude-opus-4-8":    {"in_per_mtok": 5.0,  "out_per_mtok": 25.0, "cache_read_per_mtok": 0.50, "cache_creation_per_mtok": 6.25, "cache_creation_1h_per_mtok": 10.0,  "vendor": "anthropic"},
+    "claude-opus-4-7":    {"in_per_mtok": 5.0,  "out_per_mtok": 25.0, "cache_read_per_mtok": 0.50, "cache_creation_per_mtok": 6.25, "cache_creation_1h_per_mtok": 10.0,  "vendor": "anthropic"},
+    "claude-opus-4-6":    {"in_per_mtok": 5.0,  "out_per_mtok": 25.0, "cache_read_per_mtok": 0.50, "cache_creation_per_mtok": 6.25, "cache_creation_1h_per_mtok": 10.0,  "vendor": "anthropic"},
+    "claude-opus-4-5":    {"in_per_mtok": 5.0,  "out_per_mtok": 25.0, "cache_read_per_mtok": 0.50, "cache_creation_per_mtok": 6.25, "cache_creation_1h_per_mtok": 10.0,  "vendor": "anthropic"},
+    "claude-opus-4-1":    {"in_per_mtok": 15.0, "out_per_mtok": 75.0, "cache_read_per_mtok": 1.50, "cache_creation_per_mtok": 18.75, "cache_creation_1h_per_mtok": 30.0, "vendor": "anthropic"},
+    "claude-sonnet-5":    {"in_per_mtok": 2.0,  "out_per_mtok": 10.0, "cache_read_per_mtok": 0.20, "cache_creation_per_mtok": 2.50, "cache_creation_1h_per_mtok": 4.0,  "vendor": "anthropic"},
+    "claude-sonnet-5-5":  {"in_per_mtok": 2.0,  "out_per_mtok": 10.0, "cache_read_per_mtok": 0.10, "cache_creation_per_mtok": 2.50, "cache_creation_1h_per_mtok": 4.0,  "vendor": "anthropic", "as_of": "2026-10-23", "source": "https://platform.claude.com/docs/en/about-claude/pricing", "note": "Source: https://platform.claude.com/docs/en/about-claude/pricing read 2026-10-23T15:39Z, 'Claude Sonnet 5.5' row: Input $2, Output $10, 5m writes $2.50, 1h writes $4, Hits and refreshes $0.10 per MTok. Cross-check: https://claude.com/pricing read 2026-10-23 ~13:00Z shows the same input/output/5m-write/cache-read figures and lists no 1h price."},
+    "claude-sonnet-4-6":  {"in_per_mtok": 3.0,  "out_per_mtok": 15.0, "cache_read_per_mtok": 0.30, "cache_creation_per_mtok": 3.75, "cache_creation_1h_per_mtok": 6.0,  "vendor": "anthropic"},
+    "claude-sonnet-4-5":  {"in_per_mtok": 3.0,  "out_per_mtok": 15.0, "cache_read_per_mtok": 0.30, "cache_creation_per_mtok": 3.75, "cache_creation_1h_per_mtok": 6.0,  "vendor": "anthropic"},
+    "claude-haiku-4-5":   {"in_per_mtok": 1.0,  "out_per_mtok": 5.0,  "cache_read_per_mtok": 0.10, "cache_creation_per_mtok": 1.25, "cache_creation_1h_per_mtok": 2.0,  "vendor": "anthropic"},
+    "claude-haiku-5-5": {"in_per_mtok": 0.10, "out_per_mtok": 0.50, "cache_read_per_mtok": 0.01, "cache_creation_per_mtok": 0.125, "cache_creation_1h_per_mtok": 0.20, "vendor": "anthropic", "as_of": "2026-10-11", "source": "https://platform.claude.com/docs/en/about-claude/pricing"},
+    "claude-haiku-4-5-20251001": {"in_per_mtok": 1.0, "out_per_mtok": 5.0, "cache_read_per_mtok": 0.10, "cache_creation_per_mtok": 1.25, "cache_creation_1h_per_mtok": 2.0, "vendor": "anthropic"},
+    "gpt-6-astra":   {"in_per_mtok": 10.0, "out_per_mtok": 50.0, "cache_read_per_mtok": 1.00,  "vendor": "openai"},
+    "gpt-6-sol":     {"in_per_mtok": 2.0,  "out_per_mtok": 10.0, "cache_read_per_mtok": 0.20,  "cache_creation_per_mtok": 2.50,  "vendor": "openai", "as_of": "2026-10-29", "source": "https://www.requesty.ai/blog/gpt-6-sol-luna-pricing-release-api", "note": "Public list rate, released 2026-09-22, standard tier, input <=272K tokens. Figures verified against public sources by the maintainers 2026-10-29: https://www.requesty.ai/blog/gpt-6-sol-luna-pricing-release-api · https://www.yottalabs.ai/post/gpt-6-sol-luna-pricing-vs-astra-open-models-2026 · https://www.digitalapplied.com/blog/gpt-6-sol-luna-launch-pricing-benchmarks-2026. KNOWN LIMIT (verified by the maintainers 2026-10-29): above 272K input the whole request bills at 2x the input/cache rates and 1.5x output; this card has no long-context tier, so such calls are UNDER-stated by this row."},
+    "gpt-6-luna":    {"in_per_mtok": 0.1,  "out_per_mtok": 0.5,  "cache_read_per_mtok": 0.01,  "cache_creation_per_mtok": 0.125, "vendor": "openai", "as_of": "2026-10-29", "source": "https://www.requesty.ai/blog/gpt-6-sol-luna-pricing-release-api", "note": "Public list rate, released 2026-09-22, standard tier, input <=272K tokens. Figures verified against public sources by the maintainers 2026-10-29: https://www.requesty.ai/blog/gpt-6-sol-luna-pricing-release-api · https://www.yottalabs.ai/post/gpt-6-sol-luna-pricing-vs-astra-open-models-2026 · https://www.digitalapplied.com/blog/gpt-6-sol-luna-launch-pricing-benchmarks-2026. KNOWN LIMIT (verified by the maintainers 2026-10-29): above 272K input the whole request bills at 2x the input/cache rates and 1.5x output; this card has no long-context tier, so such calls are UNDER-stated by this row."},
+    "gpt-5.6-sol":   {"in_per_mtok": 4.0,  "out_per_mtok": 20.0, "cache_read_per_mtok": 0.40,  "vendor": "openai"},
+    "gpt-5.6-terra": {"in_per_mtok": 2.0,  "out_per_mtok": 12.0, "cache_read_per_mtok": 0.20,  "vendor": "openai"},
+    "gpt-5.6-luna":  {"in_per_mtok": 0.2,  "out_per_mtok": 1.2,  "cache_read_per_mtok": 0.02,  "vendor": "openai"},
+    "gpt-5.3-codex": {"in_per_mtok": 1.75, "out_per_mtok": 14.0, "cache_read_per_mtok": 0.175, "vendor": "openai", "as_of": "2026-06-23", "source": "https://developers.openai.com/api/docs/models · https://developers.openai.com/api/pricing", "cache_read_note": "cache_read line added 2026-09-27 from OpenAI's published cached-input rate (0.5x/0.1x input); not re-read on 2026-09-27 (offline) — UNVERIFIED against today's page"},
+    "gpt-4o":        {"in_per_mtok": 2.5,  "out_per_mtok": 10.0, "cache_read_per_mtok": 1.25, "vendor": "openai", "as_of": "2026-06-23", "source": "https://developers.openai.com/api/docs/models · https://developers.openai.com/api/pricing", "cache_read_note": "cache_read line added 2026-09-27 from OpenAI's published cached-input rate (0.5x/0.1x input); not re-read on 2026-09-27 (offline) — UNVERIFIED against today's page"},
+    "gpt-4o-mini":   {"in_per_mtok": 0.15, "out_per_mtok": 0.6,  "cache_read_per_mtok": 0.075, "vendor": "openai", "as_of": "2026-06-23", "source": "https://developers.openai.com/api/docs/models · https://developers.openai.com/api/pricing", "cache_read_note": "cache_read line added 2026-09-27 from OpenAI's published cached-input rate (0.5x/0.1x input); not re-read on 2026-09-27 (offline) — UNVERIFIED against today's page"},
+    "gpt-5.5":       {"in_per_mtok": 5.0,  "out_per_mtok": 30.0, "cache_read_per_mtok": 0.50,  "vendor": "openai"},
+    "gpt-5.4":       {"in_per_mtok": 2.5,  "out_per_mtok": 15.0, "cache_read_per_mtok": 0.25,  "vendor": "openai"},
+    "gpt-5.4-mini":  {"in_per_mtok": 0.75, "out_per_mtok": 4.5,  "cache_read_per_mtok": 0.075, "vendor": "openai"},
+    "gpt-5.4-nano":  {"in_per_mtok": 0.2,  "out_per_mtok": 1.25, "cache_read_per_mtok": 0.02,  "vendor": "openai"},
+    "gpt-5.2":       {"in_per_mtok": 1.75, "out_per_mtok": 14.0, "cache_read_per_mtok": 0.175, "vendor": "openai"},
+    "gpt-5.1":       {"in_per_mtok": 1.25, "out_per_mtok": 10.0, "cache_read_per_mtok": 0.125, "vendor": "openai"},
+    "gpt-5":         {"in_per_mtok": 1.25, "out_per_mtok": 10.0, "cache_read_per_mtok": 0.125, "vendor": "openai"},
+    "gpt-5-mini":    {"in_per_mtok": 0.25, "out_per_mtok": 2.0,  "cache_read_per_mtok": 0.025, "vendor": "openai"},
+    "gpt-5-nano":    {"in_per_mtok": 0.05, "out_per_mtok": 0.4,  "cache_read_per_mtok": 0.005, "vendor": "openai"},
+    "gpt-4.1":       {"in_per_mtok": 2.0,  "out_per_mtok": 8.0,  "cache_read_per_mtok": 0.50,  "vendor": "openai"},
+    "gpt-4.1-mini":  {"in_per_mtok": 0.4,  "out_per_mtok": 1.6,  "cache_read_per_mtok": 0.10,  "vendor": "openai"},
+    "gpt-4.1-nano":  {"in_per_mtok": 0.1,  "out_per_mtok": 0.4,  "cache_read_per_mtok": 0.025, "vendor": "openai"},
+    "o3":            {"in_per_mtok": 2.0,  "out_per_mtok": 8.0,  "cache_read_per_mtok": 0.50,  "vendor": "openai"},
+    "o4-mini":       {"in_per_mtok": 1.1,  "out_per_mtok": 4.4,  "cache_read_per_mtok": 0.275, "vendor": "openai"},
+    "gemini-3.5-flash":      {"in_per_mtok": 1.5,  "out_per_mtok": 9.0,  "cache_read_per_mtok": 0.15,  "vendor": "google"},
+    "gemini-3.5-flash-lite": {"in_per_mtok": 0.3,  "out_per_mtok": 2.5,  "cache_read_per_mtok": 0.03,  "vendor": "google"},
+    "gemini-3.1-pro-preview":{"in_per_mtok": 2.0,  "out_per_mtok": 12.0, "cache_read_per_mtok": 0.20,  "vendor": "google"},
+    "gemini-2.5-pro":        {"in_per_mtok": 1.25, "out_per_mtok": 10.0, "cache_read_per_mtok": 0.125, "vendor": "google"},
+    "gemini-2.5-flash":      {"in_per_mtok": 0.3,  "out_per_mtok": 2.5,  "cache_read_per_mtok": 0.03,  "vendor": "google"},
+    "gemini-2.5-flash-lite": {"in_per_mtok": 0.1,  "out_per_mtok": 0.4,  "cache_read_per_mtok": 0.01,  "vendor": "google"}
+  },
+  "no_list_price": {
+    "claude-opus-4-8[1m]": {
+      "base_model": "claude-opus-4-8",
+      "reason": "1M-context tier. The vendor pricing page this card transcribes prices the 200K base tier only; long-context input is priced ABOVE base, so inheriting claude-opus-4-8's 5.0/25.0 would state a price we know to be too LOW. No separate 1M list rate was read, so none is recorded."
+    },
+    "claude-fable-5[1m]": {
+      "base_model": "claude-fable-5",
+      "reason": "1M-context tier. The vendor pricing page this card transcribes prices the 200K base tier only; long-context input is priced ABOVE base, so inheriting claude-fable-5's 10.0/50.0 would state a price we know to be too LOW. No separate 1M list rate was read, so none is recorded."
+    }
+  },
+  "local_free": ["ollama"]
+}

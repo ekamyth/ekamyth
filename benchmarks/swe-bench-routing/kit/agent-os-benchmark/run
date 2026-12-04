@@ -1,0 +1,3 @@
+#!/bin/sh
+# ./run --box-test [--mock] | --full | --quick | --verify <run_dir>  (kit/main.py)
+exec /usr/bin/python3 -I "$(dirname "$0")/kit/main.py" "$@"

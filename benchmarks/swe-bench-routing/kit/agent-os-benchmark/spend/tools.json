@@ -1,0 +1,49 @@
+{
+ "binary": {
+  "version": "2.1.283",
+  "sha256": "1859583ce32920595c61ef868bee52e1b1594f7486db209935e01f1e5e804ae2"
+ },
+ "allowed": [
+  "Bash",
+  "Edit",
+  "Glob",
+  "Grep",
+  "Read",
+  "Write"
+ ],
+ "not_allowed": [
+  "WebFetch",
+  "WebSearch",
+  "Task",
+  "Agent",
+  "Workflow",
+  "SendMessage",
+  "Skill",
+  "ListAgents",
+  "TaskStop",
+  "Monitor",
+  "CronCreate",
+  "CronDelete",
+  "CronList",
+  "ScheduleWakeup",
+  "PushNotification",
+  "EnterWorktree",
+  "ExitWorktree",
+  "NotebookEdit",
+  "DesignSync",
+  "ReportFindings",
+  "AskUserQuestion",
+  "Artifact",
+  "Brief",
+  "EnterPlanMode",
+  "ExitPlanMode",
+  "LSP",
+  "RemoteTrigger",
+  "TaskCreate",
+  "TaskGet",
+  "TaskList",
+  "TaskUpdate",
+  "TodoWrite",
+  "ToolSearch"
+ ]
+}

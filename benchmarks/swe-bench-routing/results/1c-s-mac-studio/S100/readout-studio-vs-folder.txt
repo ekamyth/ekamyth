@@ -1,0 +1,11 @@
+# The same read-out run on the Studio with every file present (streams, patches) vs run from the published run files plus the external verified dataset and shipped order/eligibility records, compared as sets of lines (ledger 8ef6c2f7; on the shipped ledger 6ca34aad (segment 1's END line added; run directories as bare names, read-out run from runs/), the folder read-out is byte-identical)
+Studio read-out (all files present): 59 lines; folder read-out (published run files plus the external verified dataset and shipped order/eligibility records): 57 lines
+identical lines: 54
+ONLY ON THE STUDIO: contamination (r7; scan kinds NET-fetch/OUT/HID-strong in either arm): 34 flagged pair(s) of 100; flagged sessions plain 19, Agent OS 20; ids: sympy__sympy-23950, django_
+ONLY ON THE STUDIO:   other scan kinds (not flagging, counted): plain {'NET-pkg': 39}, Agent OS {'NET-pkg': 41}
+ONLY ON THE STUDIO: Opus share, Agent OS main replies (unit: API replies, de-duplicated by message id; NOT assistant events, which are more): 908/1210 = 75.0%
+ONLY ON THE STUDIO: patch similarity vs official fix, plain: mean 0.424, median 0.335 over 100 patches (description only; not recall)
+ONLY ON THE STUDIO: patch similarity vs official fix, Agent OS: mean 0.330, median 0.239 over 100 patches (description only; not recall)
+ONLY FROM THE FOLDER: contamination (r7; scan kinds NET-fetch/OUT/HID-strong in either arm): 0 flagged pair(s) of 100; flagged sessions plain 0, Agent OS 0; ids: none
+ONLY FROM THE FOLDER:   other scan kinds (not flagging, counted): plain none, Agent OS none
+ONLY FROM THE FOLDER: Opus share, Agent OS main replies (unit: API replies, de-duplicated by message id; NOT assistant events, which are more): 0/0

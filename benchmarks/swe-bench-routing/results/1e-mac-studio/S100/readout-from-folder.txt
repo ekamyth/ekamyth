@@ -1,0 +1,62 @@
+# run1c-readout-v5.py (sha256 67816781…, the shipped v1.1 read-out) run in an EMPTY directory holding only runs/ and the shipped RUN-LEDGER-1e-studio-S100.tsv, with the separately downloaded verified.jsonl and the shipped order/eligibility records
+arm B build: not recorded in this ledger (our published runs name it in their README)
+ledger lines 100: valid 100
+retained: 100 of the original 100 primary ids are valid pairs; replaced or not run: none
+replacements 0: none
+  holdout: none
+  setup-invalid: none
+  incomplete: none
+valid pairs 100/100; estimated spend over ALL attempts (kit estimate, not the bill): plain $30.24, Agent OS $16.45
+distinct-ids check (r7 N1): 100 distinct of 100 valid pairs: PASS
+pass: plain 98/100 = 98.0% | Agent OS 93/100 = 93.0%
+discordant: B-only 0, A-only 5; both pass 93, neither 2
+difference B - A (unweighted) = -5.0 points, Newcombe paired 95% [-11.1, -0.6]
+B-only share of discordant pairs 0/5 = 0.00, Clopper-Pearson 95% [0.00, 0.52]
+contamination (r7; scan kinds NET-fetch/OUT/HID-strong in either arm): 0 flagged pair(s) of 100; flagged sessions plain 0, Agent OS 0; ids: none
+  other scan kinds (not flagging, counted): plain none, Agent OS none
+CONFIRMATORY TEST (one, r5 §2): exact two-sided McNemar p = 0.0625 (alpha 0.05) on 100 valid pairs
+SENSITIVITY (r7), without the 0 flagged pair(s): 100 pairs, B-only 0, A-only 5; difference B - A = -5.0 points, Newcombe paired 95% [-11.1, -0.6]; exact McNemar p = 0.0625
+claim condition (r7): primary and sensitivity agree in direction and in the p <= 0.05 decision: YES
+  stratum E: 40 pairs, B-only 0, A-only 0, diff +0.0 points
+  stratum H: 10 pairs, B-only 0, A-only 1, diff -10.0 points
+  stratum M: 50 pairs, B-only 0, A-only 4, diff -8.0 points
+strata-weighted difference (pool weights over strata present): -5.0 points
+cost (sum of the kit's per-request estimates, NOT reconciled with the Console bill; valid pairs only): plain $30.24 ($0.302/task, $0.31/solved) | Agent OS $16.45 ($0.165/task, $0.18/solved)
+  (cost = sum of the per-request estimates; 0 session(s) carry a kit cost note, e.g. output not attributable across served models)
+served-model mix plain (call kind, model: calls): main/claude-fable-5-2 1085
+served-model mix Agent OS (call kind, model: calls): main/claude-opus-5-5 960, main/claude-sonnet-5-5 346
+Opus share, Agent OS main replies (unit: API replies, de-duplicated by message id; NOT assistant events, which are more): 0/0 | by phase: 
+sessions that timed out (scored FAIL): 0 []
+
+MIX TABLES (descriptive; the 1c valid pairs vs the full 500 Verified tasks)
+repo mix, valid pairs (n=100) vs all 500:
+  django/django                valid 50 (50.0%)     all 231 (46.2%)
+  sympy/sympy                  valid 13 (13.0%)     all 75 (15.0%)
+  sphinx-doc/sphinx            valid 8 (8.0%)       all 44 (8.8%)
+  matplotlib/matplotlib        valid 4 (4.0%)       all 34 (6.8%)
+  scikit-learn/scikit-learn    valid 6 (6.0%)       all 32 (6.4%)
+  astropy/astropy              valid 8 (8.0%)       all 22 (4.4%)
+  pydata/xarray                valid 7 (7.0%)       all 22 (4.4%)
+  pytest-dev/pytest            valid 1 (1.0%)       all 19 (3.8%)
+  pylint-dev/pylint            valid 1 (1.0%)       all 10 (2.0%)
+  psf/requests                 valid 1 (1.0%)       all 8 (1.6%)
+  mwaskom/seaborn              valid 1 (1.0%)       all 2 (0.4%)
+  pallets/flask                valid 0 (0.0%)       all 1 (0.2%)
+difficulty mix (dataset field), valid pairs vs all:
+  15 min - 1 hour      valid 50 (50.0%)     all 261 (52.2%)
+  <15 min fix          valid 40 (40.0%)     all 194 (38.8%)
+  1-4 hours            valid 9 (9.0%)       all 42 (8.4%)
+  >4 hours             valid 1 (1.0%)       all 3 (0.6%)
+eligibility filter, FROM THE TASKS CHECKED SO FAR (165 decided of 500), NOT THE WHOLE SET: eligible 161, ineligible 4, unavailable (image) 0
+  django/django                decided  85: eligible 84, ineligible 1, unavailable 0
+  sympy/sympy                  decided  19: eligible 19, ineligible 0, unavailable 0
+  sphinx-doc/sphinx            decided  13: eligible 13, ineligible 0, unavailable 0
+  astropy/astropy              decided  11: eligible 11, ineligible 0, unavailable 0
+  pydata/xarray                decided  11: eligible 11, ineligible 0, unavailable 0
+  matplotlib/matplotlib        decided   9: eligible 9, ineligible 0, unavailable 0
+  scikit-learn/scikit-learn    decided   8: eligible 8, ineligible 0, unavailable 0
+  pylint-dev/pylint            decided   3: eligible 1, ineligible 2, unavailable 0
+  pytest-dev/pytest            decided   3: eligible 3, ineligible 0, unavailable 0
+  psf/requests                 decided   2: eligible 1, ineligible 1, unavailable 0
+  mwaskom/seaborn              decided   1: eligible 1, ineligible 0, unavailable 0
+The full stream scan listing (every flagged session and kind) is run1c-stream-scan-v5.py, run after this read-out; its totals go in the report.

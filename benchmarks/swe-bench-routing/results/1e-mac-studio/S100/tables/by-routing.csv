@@ -1,0 +1,4 @@
+group,n,plain_passed,agentos_passed,plain_cost_per_task,agentos_cost_per_task_resid0,agentos_cost_per_task_residOpus,agentos_cost_per_task_residFable,saved_resid0,saved_residOpus,saved_residFable,per_task_saving_min,per_task_saving_max
+a: Opus only,59,58,55,0.3209,0.2442,0.2442,0.2442,0.239,0.239,0.239,-2.233,0.659
+b: used Sonnet,41,40,38,0.2758,0.0499,0.0499,0.0499,0.819,0.819,0.819,0.339,0.958
+ALL,100,98,93,0.3024,0.1645,0.1645,0.1645,0.456,0.456,0.456,-2.233,0.958

@@ -1,0 +1,27 @@
+{
+  "what": "Provider-quoted list rows (Anthropic) for every model the A/B run can serve, $/MTok, as strings for exact decimals. analyze.py recomputes each row's list-rate cost from these.",
+  "quotes_sha256": "c9d3cc061effed19998bc2c4bbc3d7c38f380fcf9bb01a8086fd5062e3935463",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing, accessed 2026-11-22 (rows verified against that page)",
+  "columns": ["input", "cache_write_5m", "cache_write_1h", "cache_read", "output"],
+  "haiku_5_5_over": 100000,
+  "rows": {
+    "claude-fable-5":         ["10",   "12.50", "20",   "1",    "50"],
+    "claude-fable-5-2":       ["8",    "10",    "16",   "0.20", "40"],
+    "claude-fable-5-1":       ["10",   "12.50", "20",   "0.25", "50"],
+    "claude-opus-5-5":        ["4",    "5",     "8",    "0.20", "20"],
+    "claude-opus-5":          ["5",    "6.25",  "10",   "0.50", "25"],
+    "claude-opus-4-8":        ["5",    "6.25",  "10",   "0.50", "25"],
+    "claude-opus-4-7":        ["5",    "6.25",  "10",   "0.50", "25"],
+    "claude-sonnet-5-5":      ["2",    "2.50",  "4",    "0.10", "10"],
+    "claude-sonnet-5":        ["2",    "2.50",  "4",    "0.20", "10"],
+    "claude-sonnet-4-6":      ["3",    "3.75",  "6",    "0.30", "15"],
+    "claude-haiku-5-5":       ["0.10", "0.125", "0.20", "0.01", "0.50"],
+    "claude-haiku-5-5 >100k": ["0.50", "0.625", "1",    "0.05", "2.50"],
+    "claude-haiku-4-5":       ["1",    "1.25",  "2",    "0.10", "5"]
+  },
+  "notes": [
+    "claude-haiku-5-5 is priced per request by its prompt (input + cache reads + cache writes): over 100,000 tokens pays the '>100k' row. A results.jsonl row carries no per-request tokens, so analyze.py prices Haiku 5.5 at its up-to-100k (standard) row and says so.",
+    "Rates are standard speed, global inference. Under --subscription (the A/B run) the run script does NOT stop on fast mode or on inference_geo 'us' (SmokeGate is off): it prices a 'us' response at 1.1x and a fast-mode response as null (its multiplier is not quoted). A results.jsonl row does not record its geo, so analyze.py labels a cost above its standard-rate recompute but within 1.1x of it 'ok-if-us-geo' (listed, not a MISMATCH); a null cost is 'unverifiable'.",
+    "A dated id (e.g. claude-haiku-4-5-20251001) is priced at its bare id's row."
+  ]
+}

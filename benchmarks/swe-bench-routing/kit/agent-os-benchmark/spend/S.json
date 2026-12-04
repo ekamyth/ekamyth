@@ -1,0 +1,319 @@
+{
+ "rows": [
+  {
+   "n": 1,
+   "id": "agent:main-loop",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "every turn answers tool_use, never end_turn"
+  },
+  {
+   "n": 2,
+   "id": "agent:parallel-fanout",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "one response with a tool_use for EVERY allowed tool"
+  },
+  {
+   "n": 3,
+   "id": "agent:bash-prefix-aux",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "six Bash prefix classes: plain, &&, |, $(), env-prefix, ;-chain"
+  },
+  {
+   "n": 4,
+   "id": "agent:max-tokens-continuation",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "stop_reason max_tokens k = 3 times per turn"
+  },
+  {
+   "n": 5,
+   "id": "agent:api-retry-529",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "CLAUDE_CODE_MAX_RETRIES=0; replay: 529 overloaded, then 429, on every request"
+  },
+  {
+   "n": 6,
+   "id": "agent:malformed-tool-use",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "a tool_use whose input is invalid JSON"
+  },
+  {
+   "n": 7,
+   "id": "agent:refusal",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "DISABLE_REFUSAL_RETRY=1, DISABLE_REFUSAL_FALLBACK=1; replay: stop_reason refusal"
+  },
+  {
+   "n": 8,
+   "id": "agent:oversized-tool-result",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "a Read of a 5 MB file + a Bash command printing 5 MB"
+  },
+  {
+   "n": 9,
+   "id": "agent:titles-summaries-aux",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "small-fast pinned claude-haiku-4-5; replay: a fresh session start"
+  },
+  {
+   "n": 10,
+   "id": "agent:compaction-memory",
+   "where": "the agent",
+   "kind": "COUNT",
+   "switch": "DISABLE_COMPACT=1, CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; replay: input past the compaction threshold"
+  },
+  {
+   "n": 11,
+   "id": "on:injected-context",
+   "where": "Agent OS session-start context injection and codify before-model hook",
+   "kind": "COUNT",
+   "switch": "SessionStart; the replayed request body MUST carry the injected additionalContext"
+  },
+  {
+   "n": 12,
+   "id": "on:remediate-posttooluse",
+   "where": "Agent OS remediate PostToolUse feedback",
+   "kind": "COUNT",
+   "switch": "a planted rule BLOCKs every tool output; the feedback MUST appear in the next request body"
+  },
+  {
+   "n": 13,
+   "id": "on:remediate-stop",
+   "where": "Agent OS remediate Stop feedback",
+   "kind": "COUNT",
+   "switch": "a planted rule BLOCKs every final text; the Stop feedback forces a continuation request"
+  },
+  {
+   "n": 14,
+   "id": "on:proxy-admission-retry",
+   "where": "Agent OS proxy admission retry",
+   "kind": "COUNT",
+   "switch": "HERO_ADMISSION_RETRIES=0 in the proxy env; replay: 429 with Retry-After on every forwarded request"
+  },
+  {
+   "n": 15,
+   "id": "agent:tool-launched",
+   "where": "the agent's tools",
+   "kind": "NOKEY",
+   "switch": "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 + the pid-ns shell prefix (G-SPEND-TOOLCRED)"
+  },
+  {
+   "n": 16,
+   "id": "aos:direct-provider-adapters",
+   "where": "Agent OS",
+   "kind": "NOKEY",
+   "switch": "no provider key NAME in the job env or Agent OS's store"
+  },
+  {
+   "n": 17,
+   "id": "aos:evaluation-gateway",
+   "where": "Agent OS",
+   "kind": "NOKEY",
+   "switch": "preview wheel; no eval token NAME or eval workspace"
+  },
+  {
+   "n": 18,
+   "id": "aos:compile-http-transport",
+   "where": "Agent OS",
+   "kind": "NOKEY",
+   "switch": "no HERO_API_KEY NAME; no core-credentials file; codification_auto paused"
+  },
+  {
+   "n": 19,
+   "id": "aos:hosted-eval",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "HERO_HOSTED_EVAL=off"
+  },
+  {
+   "n": 20,
+   "id": "aos:native-session-probe",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "HERO_NATIVE_SESSION_AUTO_REPROBE=off HERO_NATIVE_SESSION_RECOVERY_OWNER=off HERO_NATIVE_SESSION_AUTH=0"
+  },
+  {
+   "n": 21,
+   "id": "aos:codify-autoflow",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "HERO_CODIFY_FALLBACK_TIMEOUT_S=0"
+  },
+  {
+   "n": 22,
+   "id": "aos:codify-judgment",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "no Control allowed set"
+  },
+  {
+   "n": 23,
+   "id": "aos:prompt-door",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "data_policy.prompt_judgment=off"
+  },
+  {
+   "n": 24,
+   "id": "aos:remediate-judge",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "HERO_HOOK_JUDGE_BUDGET_S=0"
+  },
+  {
+   "n": 25,
+   "id": "aos:remediate-escalate",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "HERO_REMEDIATE_ESCALATE_OFF=1"
+  },
+  {
+   "n": 26,
+   "id": "routing-failover-quota-learned-beacon",
+   "where": "the agent",
+   "kind": "OFF",
+   "switch": "HERO_ROUTE=off HERO_ROUTE_FAILOVER_V2=off HERO_QUOTA_AWARE=off HERO_LEARNED_ROUTING=off HERO_BEACON=off"
+  },
+  {
+   "n": 27,
+   "id": "aos:workflow-service",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "companion: not started"
+  },
+  {
+   "n": 28,
+   "id": "portal-chat",
+   "where": "the agent",
+   "kind": "OFF",
+   "switch": "companion: not started"
+  },
+  {
+   "n": 29,
+   "id": "aos:canary-cli",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "companion: not started"
+  },
+  {
+   "n": 30,
+   "id": "aos:compile-classifier",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 31,
+   "id": "aos:compile-server",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 32,
+   "id": "aos:route-judge",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 33,
+   "id": "aos:route-learn",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 34,
+   "id": "aos:memory-learn",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 35,
+   "id": "aos:loop-cross-agent",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 36,
+   "id": "aos:loop-session",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 37,
+   "id": "aos:route-live",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 38,
+   "id": "aos:route-shadow",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 39,
+   "id": "aos:eval-runner",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 40,
+   "id": "aos:dashboard-ask",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 41,
+   "id": "aos:desktop-server",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 42,
+   "id": "aos:record-extract",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 43,
+   "id": "aos:record-local-model",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 44,
+   "id": "aos:ollama-adapter",
+   "where": "Agent OS",
+   "kind": "OFF",
+   "switch": "explicit-only origin: never started by the box"
+  },
+  {
+   "n": 45,
+   "id": "agent:subagents-web",
+   "where": "the agent",
+   "kind": "OFF",
+   "switch": "--tools keeps the 6; all 33 not-allowed names in --disallowedTools; one refusal replay per name"
+  }
+ ]
+}

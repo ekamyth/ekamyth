@@ -1,0 +1,21 @@
+
+By how Agent OS routed the task (main calls) (n pairs=100; exploratory, descriptive)
+group | n | plain passed | AgentOS passed | plain $/task | AgentOS $/task (resid $0 / Opus / Fable) | saved (resid $0 / Opus / Fable) | per-task saving min..max (resid at Opus)
+a: Opus only | 59 | 58/59 | 55/59 | $0.321 | $0.244 / $0.244 / $0.244 | 24% / 24% / 24% | -223%..66%
+b: used Sonnet | 41 | 40/41 | 38/41 | $0.276 | $0.050 / $0.050 / $0.050 | 82% / 82% / 82% | 34%..96%
+ALL | 100 | 98/100 | 93/100 | $0.302 | $0.165 / $0.165 / $0.165 | 46% / 46% / 46% | -223%..96%
+
+By SWE-bench difficulty tier (appendix) (n pairs=100; exploratory, descriptive)
+group | n | plain passed | AgentOS passed | plain $/task | AgentOS $/task (resid $0 / Opus / Fable) | saved (resid $0 / Opus / Fable) | per-task saving min..max (resid at Opus)
+E | 40 | 40/40 | 40/40 | $0.197 | $0.104 / $0.104 / $0.104 | 47% / 47% / 47% | -223%..91%
+H | 10 | 10/10 | 9/10 | $0.654 | $0.398 / $0.398 / $0.398 | 39% / 39% / 39% | -38%..84%
+M | 50 | 48/50 | 44/50 | $0.317 | $0.166 / $0.166 / $0.166 | 47% / 47% / 47% | -85%..96%
+ALL | 100 | 98/100 | 93/100 | $0.302 | $0.165 / $0.165 / $0.165 | 46% / 46% / 46% | -223%..96%
+
+solve 2x2: both pass 93, only plain 5, only Agent OS 0, neither 2
+
+served-model calls: plain {'claude-fable-5-2': 1085} | Agent OS {'claude-sonnet-5-5': 346, 'claude-opus-5-5': 960}
+Haiku calls: plain 0 | Agent OS 0
+unattributed output tokens (cost null): plain 0 | Agent OS 0
+
+CSVs: tables/

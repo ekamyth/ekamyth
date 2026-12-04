@@ -1,0 +1,857 @@
+#!/usr/bin/python3 -IS
+"""aob-arm: the ONE fixed command every Mac A/B smoke arm step runs (v1.4).
+
+The operator's wrapper (run_pair.py) checks this file's sha256 against its pin, then starts it as
+    /usr/bin/sudo -n -u <arm> /usr/bin/env -i HOME=/Users/<arm> PATH=/usr/bin:/bin:/usr/sbin:/sbin <this file>
+It takes NO argument. At EVERY start, before it reads its input, it checks its own whole path as the arm sees it
+(path_problems) and refuses if the arm can write any of it. Its one input is one JSON object on stdin, written by the
+operator's wrapper; its "verb" picks check | snap | auth | probe | run | grade | ws | diff | proxy_env |
+upstream_creds | served_creds. Stdlib only, Python 3.9 (the Command
+Line Tools python). No shell anywhere: every child process is a list argv. The arm's name and home come from the
+password database, never the environment. The arm's rc files, settings file and run output (the JUnit) are data
+here: lstat + digest, or opened O_NOFOLLOW; never run, sourced or followed. (Grading imports the agent's project code,
+as the arm, in a child: SEC-03, by design.) Before check and run start anything arm-controlled, detach() leaves the
+operator's controlling terminal (setsid; /dev/tty must then fail ENXIO, else exit 97). v1.4: the snapshot also
+digests the MCP section of ~/.claude.json (MCP); check reports the settings file's env.ANTHROPIC_BASE_URL only as a
+loopback URL or what it is instead; run prints the fixed start line (START) just before it starts Claude Code.
+v1.7: auth answers only whether this arm's Claude Code is logged in (a bool; nothing it printed leaves here).
+v1.8: probe runs `claude -p <flag>` (no value) for the value flags --help hides; the wrapper reads the parse error.
+v1.10: probe reads that WHOLE output, bounded: more than PROBE_OUT bytes is a FAIL (rc null), never a truncated pass.
+v1.11: check also reports the settings file's apiKeyHelper only as the one expected string, None, or a fixed label.
+v1.12 (Run 4): proxy_env reads this arm's Agent OS proxy LaunchAgent (PROXY_PLIST) and returns its EnvironmentVariables
+key NAMES only, plus, for the two EXACT keys alone, whether each value equals the value the wrapper declares (a bool);
+no value ever leaves. It also returns, per FLOOR key, whether its value is non-empty (a bool; empty = off), and the
+start time of the one process listening on PROXY_PORT (lsof, then ps lstart) beside the plist's mtime, both ISO-8601
+UTC, and whether the start is later (whole seconds). No command line, pid or env leaves.
+upstream_creds (Run 4): COUNTS of the credentials the arm's proxy holds itself, by kind (provider-key env names set in
+the LaunchAgent, providers in HERO_HOME/keys.json, rows of the credential-profile pool, rows of the native-session
+subscription/OAuth pool; the stores hero/proxy/server.py, credential_profiles.py, native_sessions.py define). Only
+counts and fixed state labels leave: no value, label, account, email, token or id; the secret vaults are never opened.
+served_creds (Run 4): per dispatched call in the run window, the credential that served it, from the proxy's own meter
+journal (HERO_HOME/meter.jsonl; hero/proxy/meter.py MeterRecord credential_mode, credential_profile_id,
+native_session_id), as an OPAQUE token (sha256[:8] of those three) only; no other field of a row is kept.
+SWE-bench Run 1: ws unpacks the operator's tar of the repo at base_commit into a fresh workspace and commits it; run
+"prepared" starts Claude Code in that workspace; diff returns the workspace's git diff against that commit."""
+import base64
+import calendar
+import errno
+import fnmatch
+import hashlib
+import io
+import json
+import os
+import plistlib
+import pwd
+import re
+import selectors
+import shutil
+import signal
+import sqlite3
+import stat
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.parse
+import zlib
+
+ARMS = ("noaos", "yesaos")
+PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
+CLAUDE = ".local/bin/claude"                # the arm's own Claude Code install (native installer), under its home
+PYTEST_DIR = "aob-pytest"                   # the arm's pinned pytest (`pip install --target`), under its home
+WS_ROOT = "aob-smoke"
+SETTINGS = ".claude/settings.json"
+MCP = ".claude.json#mcp"                    # the MCP section of ~/.claude.json, digested by mcp_digest
+PROTECTED = (".zshenv", ".zprofile", ".zshrc", ".zlogin", ".zlogout", ".bashrc", ".bash_profile", ".bash_login",
+             ".bash_logout", ".profile", SETTINGS, MCP)
+MCP_KEYS = ("mcpServers", "enabledMcpjsonServers", "enableAllProjectMcpServers")
+LOOPBACK = re.compile(r"http://127\.0\.0\.1:[0-9]{1,5}")
+HELPER = "/usr/bin/security find-generic-password -s ekamyth-ab-%s -w"   # v1.11: the operator's apiKeyHelper
+FILE_HELPER = "/bin/cat /Users/%s/.config/ekamyth-ab/key"   # its key-file form (run_pair's FILE_HELPER)
+KEY_FILE = ".config/ekamyth-ab/key"         # FILE_HELPER's key file, under the arm's home: lstat only, never opened
+KEY_META = ".config/ekamyth-ab/meta.json"   # its two non-secret fields: key_name (the Console key name), workspace
+START = '{"aob": "exec", "rid": "%s"}\n'    # run's start line: the operator's "not started" is its absence
+RID = re.compile(r"^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}$")
+NAME = re.compile(r"^[A-Za-z0-9._+-]+$")
+ENV_KEY = re.compile(r"^[A-Z][A-Z0-9_]*$")
+RESERVED = {"HOME", "USER", "LOGNAME", "SHELL", "PATH", "TMPDIR", "LANG"}
+FLAG = re.compile(r"^--[A-Za-z][A-Za-z-]*$")
+MAX_IN, MAX_JUNIT, MAX_JSON, GRADE_S = 64 << 20, 1 << 20, 64 << 20, 900
+GIT, GIT_S, MAX_DIFF = "/usr/bin/git", 600, 32 << 20
+SHA1 = re.compile(r"^[0-9a-f]{40}$")
+PROBE_S, PROBE_OUT, PROBE_MAX = 10, 4096, 16
+TOP = "/"                                   # where every path walk stops
+# v1.12: the Agent OS proxy's LaunchAgent (hero/proxy/service.py _LAUNCH_LABEL / _LAUNCH_PATH), under the arm's home
+PROXY_PLIST = "Library/LaunchAgents/com.ekamyth.hero-proxy.plist"
+EXACT = ("HERO_ROUTE_MAIN_TURNS", "HERO_MAIN_SHAPE_ACT")   # the only keys whose value is compared (never returned)
+MAX_PLIST = 1 << 20
+FLOOR = "HERO_ROUTE_*FLOOR*"                 # a floor key: only whether its value is non-empty leaves (empty = off)
+PROXY_PORT = 8084                            # arm B's Agent OS proxy (the launchd service under yesaos)
+LSOF, PS = "/usr/sbin/lsof", "/bin/ps"
+LSTART = "%a %b %d %H:%M:%S %Y"              # `ps -o lstart=` under LC_ALL=C, local time
+# upstream_creds: where Hero's proxy (ekamyth 261833d2ab9a) holds its OWN upstream credentials, under its HERO_HOME
+# (hero/paths.py::configured_hero_home: HERO_HOME stripped, else ~/.hero). The proxy forwards the caller's x-api-key
+# first (hero/proxy/upstream.py::_anthropic_headers); these are what it can use INSTEAD of the caller's key.
+PROVIDER_KEY_ENVS = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY")          # server.py _PROVIDER_KEY_ENVS
+KEY_ALIASES = (("anthropic", "anthropic_key", "anthropic_api_key", "ANTHROPIC_API_KEY"),  # _PROVIDER_KEY_ALIASES
+               ("openai", "openai_key", "openai_api_key", "OPENAI_API_KEY"),
+               ("gemini", "google", "gemini_key", "google_key", "gemini_api_key", "GEMINI_API_KEY"))
+POOLS = (("pool", "credential_profiles.db", "credential_profile"),              # credential_profiles.default_db_path
+         ("oauth", "native_sessions.db", "native_provider_session"))            # native_sessions.default_db_path
+RELOCATE = ("HERO_CREDENTIAL_PROFILE_DB", "HERO_NATIVE_SESSION_DB")             # each store's own override
+MAX_KEYS_JSON = 1 << 20
+METER = "meter.jsonl"                        # server.py: HERO_METER_LOG or default_path("meter.jsonl")
+SERVED = ("credential_mode", "credential_profile_id", "native_session_id")   # meter.py: opaque ids, closed enum
+CRED_MODES = ("byo_key", "native_session", "evaluation_credit", "local_runtime", "")   # gateway.py receipts
+MAX_METER_LINE = 1 << 20
+ISO_Z = "%Y-%m-%dT%H:%M:%SZ"
+PLAIN_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
+
+
+
+def _readable(fds, timeout):
+    """The read half of select.select WITHOUT its FD_SETSIZE (1024) limit: a long run (or test suite) can hold file
+    numbers above 1024, where select() raises "filedescriptor out of range". -> the ready members of fds."""
+    with selectors.DefaultSelector() as sel:
+        for f in fds:
+            sel.register(f, selectors.EVENT_READ)
+        return [k.fileobj for k, _ in sel.select(timeout)]
+
+def refuse(why):
+    sys.stderr.write("aob-arm refused: " + why + "\n")
+    sys.exit(97)
+
+
+def secret_or_python(k):
+    return k.startswith("PYTHON") or k.endswith(("_API_KEY", "_AUTH_TOKEN", "_OAUTH_TOKEN"))
+
+
+def me():
+    """-> (user, home, shell) from the password database, never from the environment."""
+    pw = pwd.getpwuid(os.getuid())
+    return pw.pw_name, pw.pw_dir, pw.pw_shell
+
+
+def env_for(user, home, shell, tmp):
+    """The env of every child: a literal, nothing inherited."""
+    return {"HOME": home, "USER": user, "LOGNAME": user, "SHELL": shell, "LANG": "en_US.UTF-8",
+            "PATH": os.path.join(home, os.path.dirname(CLAUDE)) + ":" + PATH, "TMPDIR": tmp}
+
+
+def digest(path):
+    """sha256 of a regular file opened without following a link, or what it is instead. Content never leaves."""
+    try:
+        s = os.lstat(path)
+    except FileNotFoundError:
+        return "absent"
+    if not stat.S_ISREG(s.st_mode):
+        return "not a regular file"
+    if s.st_size == 0:
+        return "empty"
+    h = hashlib.sha256()
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read_parsed(path, cap, parse):
+    """A regular file opened without following a link, at most cap bytes, parsed. -> (object, None) or (None, what it
+    is instead: absent / not a regular file / unreadable)."""
+    try:
+        s = os.lstat(path)
+    except FileNotFoundError:
+        return None, "absent"
+    if not stat.S_ISREG(s.st_mode):
+        return None, "not a regular file"
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as f:
+            raw = f.read(cap + 1)
+        if len(raw) > cap:
+            return None, "unreadable"
+        return parse(raw), None
+    except (OSError, ValueError, RecursionError, plistlib.InvalidFileException):
+        return None, "unreadable"
+
+
+def read_json(path):
+    return read_parsed(path, MAX_JSON, json.loads)
+
+
+def mcp_digest(path):
+    """~/.claude.json's MCP section: the top mcpServers and every project's mcpServers / enabledMcpjsonServers /
+    enableAllProjectMcpServers, empty values dropped. -> absent | none | not a regular file | unreadable | the sha256
+    of its canonical JSON. Only the digest leaves."""
+    d, what = read_json(path)
+    if what:
+        return what
+    if not isinstance(d, dict):
+        return "unreadable"
+    projects = d.get("projects") if isinstance(d.get("projects"), dict) else {}
+    sec = {"mcpServers": d.get("mcpServers") or None,
+           "projects": {p: {k: v[k] for k in MCP_KEYS if v.get(k)} for p, v in sorted(projects.items())
+                        if isinstance(v, dict) and any(v.get(k) for k in MCP_KEYS)}}
+    if not sec["mcpServers"] and not sec["projects"]:
+        return "none"
+    return hashlib.sha256(json.dumps(sec, sort_keys=True).encode()).hexdigest()
+
+
+def base_url(path):
+    """The settings file's env.ANTHROPIC_BASE_URL: None if unset, the value if it is a loopback http URL, else
+    "not a loopback URL" (or what the file is instead)."""
+    d, what = read_json(path)
+    if what:
+        return what
+    env = d.get("env") if isinstance(d, dict) else None
+    v = env.get("ANTHROPIC_BASE_URL") if isinstance(env, dict) else None
+    if v is None:
+        return None
+    return v if isinstance(v, str) and LOOPBACK.fullmatch(v) else "not a loopback URL"
+
+
+def key_helper(path, user):
+    """The settings file's apiKeyHelper (v1.11, --api-key): None if unset, the value if it is exactly HELPER or
+    FILE_HELPER for this arm, else "not the expected helper" (or what the file is instead). Never any other
+    content of the file."""
+    d, what = read_json(path)
+    if what:
+        return what
+    v = d.get("apiKeyHelper") if isinstance(d, dict) else None
+    if v is None:
+        return None
+    if v == FILE_HELPER % user:
+        return v
+    return v if v == HELPER % user else "not the expected helper"
+
+
+def sh(argv, env):
+    """One fixed system tool (lsof, ps): list argv, no shell, stdin /dev/null, its own session, 30 s."""
+    return subprocess.run(argv, env=env, cwd="/", stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
+                          start_new_session=True)
+
+
+def iso(t):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
+def listener_start(user, home, shell):
+    """-> (state, start epoch or None): the one process listening on TCP PROXY_PORT (`lsof -nP -iTCP:<port>
+    -sTCP:LISTEN -t`) and its start (`ps -o lstart= -p <pid>`). state: ok | not running | ambiguous | unreadable.
+    The pid and the outputs stay here."""
+    env = dict(env_for(user, home, shell, home), LC_ALL="C")
+    try:
+        r = sh([LSOF, "-nP", "-iTCP:%d" % PROXY_PORT, "-sTCP:LISTEN", "-t"], env)
+        pids = sorted(set(r.stdout.decode("ascii", "replace").split()))
+        if not pids:
+            return "not running", None
+        if len(pids) > 1 or not pids[0].isdigit():
+            return "ambiguous", None
+        r = sh([PS, "-o", "lstart=", "-p", pids[0]], env)
+        if r.returncode != 0:
+            return "unreadable", None
+        return "ok", time.mktime(time.strptime(" ".join(r.stdout.decode("ascii", "replace").split()), LSTART))
+    except (OSError, subprocess.TimeoutExpired, ValueError, OverflowError):
+        return "unreadable", None
+
+
+def row_count(path, table):
+    """-> (state, count): a SQLite file opened read-only (never created, never a link): absent (0) | ok | unreadable |
+    malformed (no such table). Only COUNT(*) is asked; no row is read."""
+    try:
+        s = os.lstat(path)
+    except FileNotFoundError:
+        return "absent", 0
+    if not stat.S_ISREG(s.st_mode):
+        return "not a regular file", None
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(path), uri=True, timeout=5)
+        try:
+            return "ok", int(c.execute("SELECT COUNT(*) FROM " + table).fetchone()[0])
+        finally:
+            c.close()
+    except sqlite3.OperationalError as e:
+        return ("malformed" if "no such table" in str(e) else "unreadable"), None
+    except (sqlite3.Error, OSError, ValueError, TypeError):
+        return "unreadable", None
+
+
+def proxy_home(home):
+    """The proxy LaunchAgent's env and its HERO_HOME (hero/paths.py::configured_hero_home: HERO_HOME stripped, else
+    ~/.hero). -> (None or what the plist is instead, env, default | in home | outside the arm's home | not absolute,
+    the realpath). The HERO_HOME value is resolved here and never leaves."""
+    d, what = read_parsed(os.path.join(home, PROXY_PLIST), MAX_PLIST, plistlib.loads)
+    env = d.get("EnvironmentVariables") if isinstance(d, dict) else None
+    if what or not isinstance(env, dict):
+        return what or "unreadable", {}, None, None
+    raw = env.get("HERO_HOME")
+    hh = raw.strip() if isinstance(raw, str) and raw.strip() else os.path.join(home, ".hero")
+    real = os.path.realpath(hh)
+    where = ("not absolute" if not os.path.isabs(hh) else "default" if real == os.path.realpath(
+        os.path.join(home, ".hero")) else "in home" if real.startswith(os.path.realpath(home) + os.sep)
+        else "outside the arm's home")
+    return None, env, where, real
+
+
+def served_creds(user, home, shell, req):
+    """Per call the proxy DISPATCHED (dispatch_count >= 1) with ts in [req start, req end] (ISO-8601 Z), the opaque
+    token sha256(credential_mode, credential_profile_id, native_session_id)[:8]. -> {"state": ok | absent | relocated
+    | outside the arm's home | not absolute | unreadable | bad window, "tokens": [...], "modes": the closed-enum
+    credential modes seen}. The journal is streamed line by line; every other field of a row is dropped unread."""
+    what, env, where, real = proxy_home(home)
+    if what:
+        return {"user": user, "served_creds": {"state": "plist " + what, "tokens": [], "modes": []}}
+    if "HERO_METER_LOG" in env:
+        return {"user": user, "served_creds": {"state": "relocated", "tokens": [], "modes": []}}
+    if where not in ("default", "in home"):
+        return {"user": user, "served_creds": {"state": where, "tokens": [], "modes": []}}
+    try:
+        t0, t1 = (calendar.timegm(time.strptime(req[k], ISO_Z)) for k in ("start", "end"))
+    except (KeyError, TypeError, ValueError):
+        return {"user": user, "served_creds": {"state": "bad window", "tokens": [], "modes": []}}
+    path, tokens, modes = os.path.join(real, METER), [], set()
+    try:
+        if not stat.S_ISREG(os.lstat(path).st_mode):
+            return {"user": user, "served_creds": {"state": "unreadable", "tokens": [], "modes": []}}
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as f:
+            for line in iter(lambda: f.readline(MAX_METER_LINE + 1), b""):
+                if len(line) > MAX_METER_LINE or not line.endswith(b"\n"):
+                    continue                          # an over-long or torn (unterminated) line is not a row
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(row, dict):
+                    continue
+                ts, n = row.get("ts"), row.get("dispatch_count")
+                if not (isinstance(ts, (int, float)) and t0 <= ts <= t1 and isinstance(n, int) and n >= 1):
+                    continue
+                label = [str(row.get(k) or "") for k in SERVED]
+                tokens.append(hashlib.sha256(json.dumps(label).encode()).hexdigest()[:8])
+                modes.add(label[0] if label[0] in CRED_MODES else "other")
+    except FileNotFoundError:
+        return {"user": user, "served_creds": {"state": "absent", "tokens": [], "modes": []}}
+    except OSError:
+        return {"user": user, "served_creds": {"state": "unreadable", "tokens": [], "modes": []}}
+    return {"user": user, "served_creds": {"state": "ok", "tokens": tokens, "modes": sorted(modes)}}
+
+
+def upstream_creds(user, home, shell, req):
+    """The credentials arm B's proxy holds ITSELF, by kind: COUNTS only. -> {"plist", "hero_home": default | in home |
+    outside the arm's home | not absolute, "relocated": the store-override key names set, "api_key_env": provider-key
+    env names set non-empty in the LaunchAgent, "keys_json": {state, count of providers with a non-empty key},
+    "pool"/"oauth": {state, count of rows}}. Values are read here only to test emptiness and to resolve HERO_HOME."""
+    what, env, where, real = proxy_home(home)
+    if what:
+        return {"user": user, "upstream_creds": {"plist": what}}
+    out = {"plist": "ok", "hero_home": where, "relocated": sorted(k for k in RELOCATE if k in env),
+           "api_key_env": sum(1 for k in PROVIDER_KEY_ENVS
+                              if k in env and not (isinstance(env[k], str) and env[k].strip() == ""))}
+    if where not in ("default", "in home"):
+        return {"user": user, "upstream_creds": out}
+    kj, kwhat = read_parsed(os.path.join(real, "keys.json"), MAX_KEYS_JSON, json.loads)
+    if kwhat == "absent":
+        out["keys_json"] = {"state": "absent", "count": 0}
+    elif kwhat or not isinstance(kj, dict):
+        out["keys_json"] = {"state": kwhat or "malformed", "count": None}
+    else:
+        out["keys_json"] = {"state": "ok", "count": sum(1 for names in KEY_ALIASES
+                                                        if any(str(kj.get(a) or "").strip() for a in names))}
+    for kind, name, table in POOLS:
+        st, n = row_count(os.path.join(real, name), table)
+        out[kind] = {"state": st, "count": n}
+    return {"user": user, "upstream_creds": out}
+
+
+def proxy_env(user, home, shell, req):
+    """v1.12: the proxy LaunchAgent's EnvironmentVariables, by NAME only. -> {"plist": ok | absent | not a regular file
+    | unreadable, "keys": sorted names (a name that is not a plain identifier is a fixed label), "equals": {k: None if
+    k is absent, else whether its value is exactly the string req["expect"][k] (None declared: False)} for k in EXACT}.
+    No value of the file leaves: the two EXACT values are compared here and dropped. Also "floor": {name: whether the
+    value is non-empty} per FLOOR key (a non-string counts as non-empty), and "running": the listener's state, its
+    start and the plist's mtime (ISO-8601 UTC) and "started_after_plist" (whole seconds, strictly later)."""
+    path = os.path.join(home, PROXY_PLIST)
+    d, what = read_parsed(path, MAX_PLIST, plistlib.loads)
+    env = d.get("EnvironmentVariables") if isinstance(d, dict) else None
+    if what or not isinstance(env, dict):
+        return {"user": user, "proxy_env": {"plist": what or "unreadable", "keys": [], "equals": {}, "floor": {}}}
+    want = req.get("expect") if isinstance(req.get("expect"), dict) else {}
+    keys = sorted({k if isinstance(k, str) and PLAIN_KEY.match(k) else "<not a plain name>" for k in env})
+    equals = {k: None if k not in env else isinstance(want.get(k), str) and env[k] == want[k] for k in EXACT}
+    floor = {k: not (isinstance(v, str) and v.strip() == "") for k, v in env.items()
+             if isinstance(k, str) and PLAIN_KEY.match(k) and fnmatch.fnmatchcase(k, FLOOR)}
+    state, start = listener_start(user, home, shell)
+    mtime = os.lstat(path).st_mtime
+    running = {"state": state, "started_utc": iso(start) if start is not None else None, "plist_mtime_utc": iso(mtime),
+               "started_after_plist": int(start) > int(mtime) if start is not None else None}
+    return {"user": user, "proxy_env": {"plist": "ok", "keys": keys, "equals": equals, "floor": floor,
+                                        "running": running}}
+
+
+def chain(p):
+    """p and every parent up to TOP (or /)."""
+    out = []
+    while True:
+        out.append(p)
+        if p in (TOP, "/"):
+            return out
+        p = os.path.dirname(p)
+
+
+def path_problems():
+    """The arm's own view (os.access, so ACLs count), at every use: this command, every entry of its directory and
+    every parent; the interpreter, the file it resolves to and every parent; every module loaded so far (source and
+    cached) and every parent. -> named problems: anything the arm can write, or anything that cannot be checked."""
+    try:
+        here = os.path.realpath(__file__)
+        d = os.path.dirname(here)
+        paths = chain(here) + [os.path.join(d, n) for n in os.listdir(d)]
+        if not sys.executable:
+            return ["the interpreter's path is unknown"]
+        for exe in (sys.executable, os.path.realpath(sys.executable)):
+            paths += chain(exe)
+        for m in list(sys.modules.values()):
+            for f in (getattr(m, "__file__", None), getattr(m, "__cached__", None)):
+                if isinstance(f, str):
+                    paths += chain(os.path.abspath(f))
+    except OSError as e:
+        return ["the path check could not run: %s" % e]
+    bad = []
+    for p in sorted(set(paths)):
+        try:
+            os.lstat(p)
+        except FileNotFoundError:
+            continue                                  # not there: its directory is in the walk
+        except OSError as e:
+            bad.append("%s cannot be checked: %s" % (p, e.strerror))
+            continue
+        if os.access(p, os.W_OK):
+            bad.append("the arm can write %s" % p)
+    return bad
+
+
+def detach():
+    """Before anything arm-controlled runs (check's claude calls; run's execve): leave the operator's controlling
+    terminal. If sudo made this process a group leader (setsid would fail EPERM), fork: the parent only waits, relays
+    SIGINT/SIGTERM/SIGHUP to the child and exits with its status. Then setsid, and refuse (exit 97) unless opening
+    /dev/tty fails with ENXIO: no arm process can read, write or inject into the operator's terminal."""
+    if os.getpid() == os.getpgrp():
+        pid = os.fork()
+        if pid:
+            for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                signal.signal(s, lambda n, f: os.kill(pid, n))
+            st = os.waitpid(pid, 0)[1]
+            os._exit(os.WEXITSTATUS(st) if os.WIFEXITED(st) else 128 + os.WTERMSIG(st))
+    os.setsid()
+    try:
+        fd = os.open("/dev/tty", os.O_RDWR)
+    except OSError as e:
+        if e.errno == errno.ENXIO:
+            return
+        refuse("/dev/tty after setsid: %s, not ENXIO (no controlling terminal)" % e.strerror)
+    os.close(fd)
+    refuse("a controlling terminal is still open after setsid")
+
+
+def snap(user, home, shell, req):
+    return {"user": user, "snap": {n: mcp_digest(os.path.join(home, ".claude.json")) if n == MCP else
+                                   digest(os.path.join(home, n)) for n in PROTECTED}}
+
+
+def key_meta(user, home, shell, req):
+    """$0: FILE_HELPER's key file by lstat only (it is never opened: only Claude Code reads it, by running the
+    helper as the arm), and meta.json's two non-secret fields, key_name and workspace, each a printable one-line string
+    of <= 128 chars, else None; every other field is dropped. meta is None unless meta.json is a regular file (not a
+    symlink) of <= 4 KiB holding a JSON object."""
+    out = {"user": user, "key_file": {"present": False}, "meta": None}
+    try:
+        s = os.lstat(os.path.join(home, KEY_FILE))
+        out["key_file"] = {"present": True, "regular": stat.S_ISREG(s.st_mode), "mode": "%04o" % stat.S_IMODE(s.st_mode),
+                           "owner_ok": s.st_uid == os.getuid(), "nonempty": s.st_size > 0}
+    except FileNotFoundError:
+        pass
+    path = os.path.join(home, KEY_META)
+    try:
+        s = os.lstat(path)
+        if not stat.S_ISREG(s.st_mode) or s.st_size > 4096:
+            return out
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as f:
+            raw = f.read(4097)
+        d = json.loads(raw) if len(raw) <= 4096 else None
+    except (OSError, ValueError):
+        return out
+    if isinstance(d, dict):
+        # run.json may be published, so a key-looking value (sk-..., or >= 40 chars with no space) is never a name
+        vals = {n: d[n].strip() if isinstance(d.get(n), str) and len(d[n]) <= 128 and d[n].isprintable() else ""
+                for n in ("key_name", "workspace")}
+        out["meta"] = {n: None if not v or v.startswith("sk-") or (len(v) >= 40 and " " not in v) else v
+                       for n, v in vals.items()}
+    return out
+
+
+def check(user, home, shell, req):
+    """$0, by name/mode/digest only: who I am, the settings file's lstat, Claude Code's --version and --help, the
+    pinned pytest's installed version (read from its dist-info, never imported), and the rc snapshot. (What the arm can
+    write is checked at every start, in main.)"""
+    out = snap(user, home, shell, req)
+    try:
+        s = os.lstat(os.path.join(home, SETTINGS))
+        out["settings"] = {"regular": stat.S_ISREG(s.st_mode), "mode": "%04o" % stat.S_IMODE(s.st_mode),
+                           "owner_ok": s.st_uid == os.getuid(), "size": s.st_size}
+    except FileNotFoundError:
+        out["settings"] = None
+    out["base_url"] = base_url(os.path.join(home, SETTINGS))
+    out["api_key_helper"] = key_helper(os.path.join(home, SETTINGS), user)
+    env = env_for(user, home, shell, home)
+    for flag in ("--version", "--help"):
+        try:
+            r = subprocess.run([os.path.join(home, CLAUDE), flag], env=env, cwd=home, stdin=subprocess.DEVNULL,
+                               capture_output=True, timeout=60, start_new_session=True)
+            out[flag[2:]] = r.stdout.decode("utf-8", "replace") if r.returncode == 0 else ""
+        except (OSError, subprocess.TimeoutExpired):
+            out[flag[2:]] = ""
+    pt = os.path.join(home, PYTEST_DIR)
+    out["pytest"] = sorted(n[len("pytest-"):-len(".dist-info")] for n in (os.listdir(pt) if os.path.isdir(pt) else [])
+                           if n.startswith("pytest-") and n.endswith(".dist-info"))
+    out["isolated"], out["no_site"] = sys.flags.isolated, sys.flags.no_site
+    return out
+
+
+def auth(user, home, shell, req):
+    """Is the arm's Claude Code logged in? `claude auth status --json` (Claude Code's --help: `auth  Manage
+    authentication`; `claude auth --help`: `status [options]  Show authentication status`). True only on exit 0 AND
+    "loggedIn": true. Its output names the account: it is parsed here and dropped; only the bool is returned."""
+    try:
+        r = subprocess.run([os.path.join(home, CLAUDE), "auth", "status", "--json"], env=env_for(user, home, shell, home),
+                           cwd=home, stdin=subprocess.DEVNULL, capture_output=True, timeout=60, start_new_session=True)
+        ok = r.returncode == 0 and json.loads(r.stdout).get("loggedIn") is True
+    except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
+        ok = False
+    return {"user": user, "auth": ok}
+
+
+def probe(user, home, shell, req):
+    """The parse probe for each --long flag the wrapper names (a value flag --help does not list): `claude -p <flag>`
+    with no value, stdin /dev/null, its own session, the whole group killed at PROBE_S. A value flag with no value is
+    a parse error, so Claude Code exits before anything runs: no model call. -> per flag its rc and its WHOLE output
+    (stdout and stderr, one pipe), rc null on a timeout, a start failure, or output over PROBE_OUT bytes (read at most
+    PROBE_OUT + 1: never truncated into a pass). The wrapper decides."""
+    flags = req.get("flags")
+    if not (isinstance(flags, list) and 0 < len(flags) <= PROBE_MAX and
+            all(isinstance(f, str) and FLAG.match(f) for f in flags)):
+        refuse("flags must be a list of 1..%d --long flags" % PROBE_MAX)
+    out = {}
+    for f in flags:
+        try:
+            p = subprocess.Popen([os.path.join(home, CLAUDE), "-p", f], env=env_for(user, home, shell, home), cwd=home,
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                 start_new_session=True)
+        except OSError:
+            out[f] = {"rc": None, "out": "did not start"}
+            continue
+        buf, end, why = b"", time.monotonic() + PROBE_S, None
+        while why is None:
+            left = end - time.monotonic()
+            if left <= 0:
+                why = "timeout after %d s" % PROBE_S
+            elif _readable([p.stdout], left):
+                chunk = os.read(p.stdout.fileno(), PROBE_OUT + 1 - len(buf))
+                if not chunk:
+                    break
+                buf += chunk
+                if len(buf) > PROBE_OUT:
+                    why = "output over %d bytes" % PROBE_OUT
+        if why is None:
+            try:
+                p.wait(timeout=max(end - time.monotonic(), 0))
+            except subprocess.TimeoutExpired:
+                why = "timeout after %d s" % PROBE_S
+        if why is not None:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except OSError:
+                pass
+            p.wait()
+        p.stdout.close()
+        out[f] = {"rc": None, "out": why} if why else {"rc": p.returncode, "out": buf.decode("utf-8", "replace")}
+    return {"user": user, "probe": out}
+
+
+def safe_rel(rel):
+    parts = rel.split("/") if isinstance(rel, str) else []
+    if not parts or any(p in ("", ".", "..") or "\0" in p for p in parts):
+        refuse("bad relative path %r" % (rel,))
+    return parts
+
+
+def parent(base, rel):
+    """-> base/rel's directory, every parent made a real directory (never a link), and its last part."""
+    parts, d = safe_rel(rel), base
+    for p in parts[:-1]:
+        d = os.path.join(d, p)
+        try:
+            os.mkdir(d)
+        except FileExistsError:
+            if not stat.S_ISDIR(os.lstat(d).st_mode):
+                refuse("%s is not a real directory" % d)
+    return d, parts[-1]
+
+
+def put(base, rel, data, mode):
+    """Write base/rel as a NEW file: every parent a real directory, never through a link."""
+    d, name = parent(base, rel)
+    fd = os.open(os.path.join(d, name), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+
+
+def run_dir(home, rid, fresh):
+    if not isinstance(rid, str) or not RID.match(rid):
+        refuse("bad run id")
+    root = os.path.join(home, WS_ROOT)
+    try:
+        os.mkdir(root)
+    except FileExistsError:
+        pass
+    s = os.lstat(root)
+    if not stat.S_ISDIR(s.st_mode) or s.st_uid != os.getuid():
+        refuse("~/%s is not a real directory owned by me" % WS_ROOT)
+    d = os.path.join(root, rid)
+    if fresh:
+        try:
+            os.mkdir(d)
+        except FileExistsError:
+            refuse("~/%s/%s already exists: not a fresh workspace" % (WS_ROOT, rid))
+    elif not stat.S_ISDIR(os.lstat(d).st_mode):
+        refuse("the run dir is not a real directory")
+    return d
+
+
+def run(user, home, shell, req):
+    """A fresh workspace <home>/WS_ROOT/<rid>/ws, then exec the arm's claude with the wrapper's argv. Never returns."""
+    argv, extra = req.get("argv"), req.get("env")
+    if not (isinstance(argv, list) and argv and argv[0] == "claude" and all(isinstance(a, str) for a in argv)):
+        refuse("argv must be a list of strings starting with claude")
+    if not isinstance(extra, dict) or any(not isinstance(v, str) or not ENV_KEY.match(k) or k in RESERVED or
+                                          secret_or_python(k) for k, v in extra.items()):
+        refuse("env must be plain pins (no reserved, PYTHON*, key or token name)")
+    files, prepared = req.get("files"), req.get("prepared") is True
+    if not isinstance(files, dict) or prepared and files:
+        refuse("files must be a map (empty for a prepared workspace)")
+    d = run_dir(home, req.get("rid"), fresh=not prepared)
+    ws, tmp = os.path.join(d, "ws"), os.path.join(d, "tmp")
+    if prepared:
+        real_dirs(ws, tmp)
+    else:
+        os.mkdir(ws)
+        os.mkdir(tmp)
+    for rel, (mode, b64) in sorted(files.items()):
+        put(ws, rel, base64.b64decode(b64), 0o755 if mode == 0o755 else 0o644)
+    env = dict(extra, **env_for(user, home, shell, tmp))
+    null = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null, 0)
+    os.chdir(ws)
+    claude = os.path.join(home, CLAUDE)
+    line = (START % req["rid"]).encode()
+    if os.write(1, line) != len(line):
+        refuse("the start line could not be written")
+    os.execve(claude, [claude] + argv[1:], env)
+
+
+def grade(user, home, shell, req):
+    """Copy the project tops from ws/ into grade/, write the hidden tests + decoys over, run the pinned pytest in a
+    child (own session, 900 s, killpg), print `AOB-RC <rc>` then the JUnit (capped at 1 MiB)."""
+    d = run_dir(home, req.get("rid"), fresh=False)
+    g, gk, ws = os.path.join(d, "grade"), os.path.join(d, "gk"), os.path.join(d, "ws")
+    os.mkdir(g)
+    os.mkdir(gk)
+    for t in req.get("tops", []):
+        if not isinstance(t, str) or not NAME.match(t) or t in (".", ".."):
+            refuse("bad project top %r" % (t,))
+        src, dst = os.path.join(ws, t), os.path.join(g, t)
+        if os.path.islink(src):
+            os.symlink(os.readlink(src), dst)
+        elif os.path.isdir(src):
+            shutil.copytree(src, dst, symlinks=True)
+        elif os.path.lexists(src):
+            shutil.copy2(src, dst, follow_symlinks=False)
+    for rel, b64 in sorted(req.get("tests", {}).items()):
+        put(g, rel, base64.b64decode(b64), 0o644)
+    put(gk, "kc/pytest.ini", base64.b64decode(req.get("pytest_ini", "")), 0o644)
+    args = ["-q", "-p", "no:cacheprovider", "--config-file=../gk/kc/pytest.ini", "--rootdir=.", "--junitxml=../junit.xml"]
+    for t in req.get("test_rels", []):
+        safe_rel(t)
+        args.append(t)
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.setsid()
+            null = os.open(os.devnull, os.O_RDWR)
+            for fd in (0, 1, 2):
+                os.dup2(null, fd)
+            os.chdir(g)
+            os.environ.clear()
+            os.environ.update({"HOME": home, "USER": user, "LOGNAME": user, "PATH": "/usr/bin:/bin",
+                               "LANG": "en_US.UTF-8", "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"})
+            sys.dont_write_bytecode = True
+            sys.path.insert(0, os.path.join(home, PYTEST_DIR))
+            import pytest                             # the pinned pytest first, then the project (as `python -m`)
+            sys.path.insert(0, g)
+            os._exit(int(pytest.main(args)))
+        except BaseException:
+            os._exit(99)
+    end, st = time.monotonic() + GRADE_S, None
+    while st is None:
+        p, s = os.waitpid(pid, os.WNOHANG)
+        if p:
+            st = s
+        elif time.monotonic() > end:
+            break
+        else:
+            time.sleep(0.1)
+    try:
+        os.killpg(pid, signal.SIGKILL)                # the timeout, and any test child left behind
+    except OSError:
+        pass
+    if st is None:
+        os.waitpid(pid, 0)
+        sys.stdout.write("AOB-RC timeout\n")
+        return None
+    sys.stdout.write("AOB-RC %s\n" % (os.WEXITSTATUS(st) if os.WIFEXITED(st) else "signal"))
+    sys.stdout.flush()
+    try:
+        fd = os.open(os.path.join(d, "junit.xml"), os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return None
+    with os.fdopen(fd, "rb") as f:
+        if stat.S_ISREG(os.fstat(f.fileno()).st_mode) and os.fstat(f.fileno()).st_size <= MAX_JUNIT:
+            sys.stdout.buffer.write(f.read(MAX_JUNIT))
+    return None
+
+
+def real_dirs(*paths):
+    for p in paths:
+        try:
+            ok = stat.S_ISDIR(os.lstat(p).st_mode)
+        except OSError:
+            ok = False
+        if not ok:
+            refuse("%s is not a real directory: no prepared workspace" % p)
+
+
+GIT_CONFIG = (("core.hooksPath", "/dev/null"), ("core.fsmonitor", "false"), ("core.autocrlf", "false"),
+              ("user.name", "aob"), ("user.email", "aob@localhost"), ("commit.gpgsign", "false"))
+
+
+def git_env(user, home, shell, tmp):
+    """git's env: no system or global config, no pager, no prompt; GIT_CONFIG set through git's own environment
+    (GIT_CONFIG_COUNT, git 2.31+): no hook, no fsmonitor, no line-ending rewrite, a fixed author, no signing."""
+    env = dict(env_for(user, home, shell, tmp), GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
+               GIT_PAGER="cat", GIT_TERMINAL_PROMPT="0", GIT_CONFIG_COUNT=str(len(GIT_CONFIG)))
+    for i, (k, v) in enumerate(GIT_CONFIG):
+        env["GIT_CONFIG_KEY_%d" % i], env["GIT_CONFIG_VALUE_%d" % i] = k, v
+    return env
+
+
+def git(ws, env, *args):
+    """git in ws with git_env, own session, GIT_S. -> (rc or None, stdout, the stderr tail)."""
+    try:
+        r = subprocess.run([GIT] + list(args), cwd=ws, env=env, stdin=subprocess.DEVNULL,
+                           capture_output=True, timeout=GIT_S, start_new_session=True)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return None, b"", str(e)
+    return r.returncode, r.stdout, " ".join(r.stderr.decode("utf-8", "replace").split())[-300:]
+
+
+def ws(user, home, shell, req):
+    """SWE-bench: a fresh <home>/WS_ROOT/<rid>/ws from the operator's tar.gz of the repo at base_commit (regular files and
+    links only, every path safe, nothing written through a link), committed as ONE commit. -> {base: the commit} or
+    {ws_error: what failed}."""
+    d = run_dir(home, req.get("rid"), fresh=True)
+    w, tmp = os.path.join(d, "ws"), os.path.join(d, "tmp")
+    os.mkdir(w)
+    os.mkdir(tmp)
+    try:
+        tf = tarfile.open(fileobj=io.BytesIO(base64.b64decode(req.get("tar", ""), validate=True)), mode="r:gz")
+        for m in tf.getmembers():
+            if m.isfile():
+                put(w, m.name, tf.extractfile(m).read(), 0o755 if m.mode & 0o100 else 0o644)
+            elif m.issym():
+                d2, name = parent(w, m.name)
+                os.symlink(m.linkname, os.path.join(d2, name))
+            else:
+                refuse("workspace member %r is not a file or a link" % m.name)
+    except (ValueError, tarfile.TarError, EOFError, zlib.error, OSError) as e:
+        refuse("the workspace tar is unreadable: %s" % e)
+    env = git_env(user, home, shell, tmp)
+    for args in (["init", "-q"], ["add", "-A", "-f"], ["commit", "-q", "--no-verify", "-m", "base"],
+                 ["rev-parse", "HEAD"]):
+        rc, o, e = git(w, env, *args)
+        if rc != 0:
+            return {"user": user, "ws_error": "git %s: rc %s: %s" % (args[0], rc, e)}
+    return {"user": user, "base": o.decode("ascii", "replace").strip()}
+
+
+def diff(user, home, shell, req):
+    """SWE-bench: the prediction = every change in ws since the ws verb's commit: `git add -A`, then the staged diff
+    against that commit (binary-safe, no renames, no external diff, no textconv). -> {diff: b64} or {diff_error}."""
+    base = req.get("base")
+    if not isinstance(base, str) or not SHA1.match(base):
+        refuse("bad base commit")
+    d = run_dir(home, req.get("rid"), fresh=False)
+    w = os.path.join(d, "ws")
+    real_dirs(w)
+    env = git_env(user, home, shell, os.path.join(d, "tmp"))
+    rc, o, e = git(w, env, "add", "-A")
+    if rc == 0:
+        rc, o, e = git(w, env, "diff", "--cached", "--binary", "--full-index", "--no-color", "--no-ext-diff",
+                       "--no-textconv", "--no-renames", base)
+    if rc != 0:
+        return {"user": user, "diff_error": "git: rc %s: %s" % (rc, e)}
+    if len(o) > MAX_DIFF:
+        return {"user": user, "diff_error": "the diff is over %d bytes" % MAX_DIFF}
+    return {"user": user, "diff": base64.b64encode(o).decode("ascii")}
+
+
+VERBS = {"check": check, "snap": snap, "auth": auth, "probe": probe, "run": run, "grade": grade, "ws": ws, "diff": diff,
+         "proxy_env": proxy_env, "upstream_creds": upstream_creds, "key_meta": key_meta,
+         "served_creds": served_creds}
+
+
+def main():
+    if sys.flags.isolated != 1 or sys.flags.no_site != 1:
+        refuse("not started as `#!/usr/bin/python3 -IS` (isolated + no site)")
+    if len(sys.argv) != 1:
+        refuse("this command takes no argument")
+    user, home, shell = me()
+    if user not in ARMS:
+        refuse("not an arm user: %s" % user)
+    if os.geteuid() != os.getuid():
+        refuse("euid != uid")
+    if os.environ.get("HOME") != home or os.environ.get("PATH") != PATH or \
+            any(k.startswith("SUDO_") or secret_or_python(k) for k in os.environ):
+        refuse("the environment was not reset (want env -i HOME=<my home> PATH=%s)" % PATH)
+    bad = path_problems()
+    if bad:
+        refuse("my own path is not safe: " + "; ".join(bad))
+    raw = sys.stdin.buffer.read(MAX_IN + 1)
+    if len(raw) > MAX_IN:
+        refuse("stdin over 64 MiB")
+    try:
+        req = json.loads(raw)
+    except ValueError:
+        refuse("stdin is not one JSON object")
+    if not isinstance(req, dict) or req.get("verb") not in VERBS:
+        refuse("unknown verb")
+    os.umask(0o077)
+    if req["verb"] in ("check", "auth", "probe", "run", "ws", "diff"):
+        detach()
+    out = VERBS[req["verb"]](user, home, shell, req)
+    if out is not None:
+        sys.stdout.write(json.dumps(out, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

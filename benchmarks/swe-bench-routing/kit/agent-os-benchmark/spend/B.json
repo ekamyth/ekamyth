@@ -1,0 +1,146 @@
+{
+ "replays": [
+  {
+   "source": "agent:main-loop",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:parallel-fanout",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:bash-prefix-aux",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:max-tokens-continuation",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:api-retry-529",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:malformed-tool-use",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:refusal",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:oversized-tool-result",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:titles-summaries-aux",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "agent:compaction-memory",
+   "arms": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "source": "on:injected-context",
+   "arms": [
+    "on"
+   ]
+  },
+  {
+   "source": "on:remediate-posttooluse",
+   "arms": [
+    "on"
+   ]
+  },
+  {
+   "source": "on:remediate-stop",
+   "arms": [
+    "on"
+   ]
+  },
+  {
+   "source": "on:proxy-admission-retry",
+   "arms": [
+    "on"
+   ]
+  }
+ ],
+ "refusal_replays": [
+  "agent:subagents-web:WebFetch",
+  "agent:subagents-web:WebSearch",
+  "agent:subagents-web:Task",
+  "agent:subagents-web:Agent",
+  "agent:subagents-web:Workflow",
+  "agent:subagents-web:SendMessage",
+  "agent:subagents-web:Skill",
+  "agent:subagents-web:ListAgents",
+  "agent:subagents-web:TaskStop",
+  "agent:subagents-web:Monitor",
+  "agent:subagents-web:CronCreate",
+  "agent:subagents-web:CronDelete",
+  "agent:subagents-web:CronList",
+  "agent:subagents-web:ScheduleWakeup",
+  "agent:subagents-web:PushNotification",
+  "agent:subagents-web:EnterWorktree",
+  "agent:subagents-web:ExitWorktree",
+  "agent:subagents-web:NotebookEdit",
+  "agent:subagents-web:DesignSync",
+  "agent:subagents-web:ReportFindings",
+  "agent:subagents-web:AskUserQuestion",
+  "agent:subagents-web:Artifact",
+  "agent:subagents-web:Brief",
+  "agent:subagents-web:EnterPlanMode",
+  "agent:subagents-web:ExitPlanMode",
+  "agent:subagents-web:LSP",
+  "agent:subagents-web:RemoteTrigger",
+  "agent:subagents-web:TaskCreate",
+  "agent:subagents-web:TaskGet",
+  "agent:subagents-web:TaskList",
+  "agent:subagents-web:TaskUpdate",
+  "agent:subagents-web:TodoWrite",
+  "agent:subagents-web:ToolSearch"
+ ],
+ "census": [
+  "off",
+  "on"
+ ],
+ "combined": [
+  "off",
+  "on"
+ ],
+ "T": [
+  3,
+  2,
+  1
+ ]
+}

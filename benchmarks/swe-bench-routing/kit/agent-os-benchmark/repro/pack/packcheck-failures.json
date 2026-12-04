@@ -1,0 +1,9 @@
+{
+  "source": "the kit's packcheck over the 87-task pack (kit_sha256 5203e048fad93511b1a15d7508a60f756f1ead28571f12be7c489ce9b1918504; pack 3a148b861a2a3263bb6698d836bb90238fd8d89bb3e6404eab783307593aa1b1)",
+  "rule": "claim rule AMENDMENT 1: these ids fail packcheck's oracle check, so they are excluded before any result exists",
+  "excluded": {
+    "A-6bbf59e532": "packcheck oracle: the reference solution fails its hidden tests",
+    "A-ac14003f6c": "packcheck oracle: the reference solution fails its hidden tests",
+    "A-dd69838263": "packcheck oracle: the reference solution fails its hidden tests"
+  }
+}

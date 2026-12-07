@@ -2,6 +2,20 @@
 
 Newest first. Each entry lists what changed for you, in plain words.
 
+## 18.2.3 (0.1.37rc6) — 2026-12-03 (routing update)
+
+**Savings that hold through a fix**
+- When a short fix session hits an error and recovers, Agent OS now keeps it on the model it chose for the fix, so the savings hold through the whole job.
+- Small background calls, such as naming a session, now go to the lightest model that fits.
+- **To update,** re-run the installer: `curl -fsSL https://install.ekamyth.ai/install.sh | sh`
+
+## 18.2.3 (0.1.37rc5) — 2026-12-01
+
+**More outcome for every dollar**
+- Agent OS now routes more of your work to get the best outcome for each dollar you spend, starting with short fix sessions.
+- Verdicts are clearer too.
+- **To update,** re-run the installer: `curl -fsSL https://install.ekamyth.ai/install.sh | sh`
+
 ## 18.2.2 (0.1.37rc4) — 2026-11-30 (security update)
 
 - **MCP security hotfix:** a customer reported MCP advisories on the SDK version we shipped, so we raised it.

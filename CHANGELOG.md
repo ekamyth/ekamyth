@@ -2,6 +2,31 @@
 
 Newest first. Each entry lists what changed for you, in plain words.
 
+## 18.2.4 (0.1.37rc7) — 2026-12-08
+
+**Kill means kill: stop, pause and see your agents**
+- `hero ps` lists the agent sessions running on your machine and shows each one's state: running, paused or ended.
+- `hero pause <session>` holds a session: it can't take its next step until you resume it, and its conversation is kept. `hero resume <session>` lets it continue.
+- `hero kill <session>` ends a session for good. Ekamyth first revokes the session, so its model calls are refused, then stops the agent's processes. A killed session cannot be resumed.
+- These controls work for Claude Code and Codex sessions running through the Ekamyth Runtime.
+- More: https://ekamyth.ai/blog/kill-means-kill
+
+**Known issue**
+- An agent that is running code on your machine can, in some cases, still lift a pause you placed on it and carry on working. This release closes most of those routes; some remain. Pausing also does not stop programs the agent has already started. This issue does not affect kill: a killed session cannot be resumed. A fix is planned for the next release. Until then, if you need an agent to stop, use kill rather than pause.
+
+**Also in this release**
+- Rules: a rule like "Never edit files under src/generated." now blocks as written; a trailing full stop used to stop it from matching.
+- Rules: `hero init` and `hero codify` show each rule's status with clearer labels.
+- Rules: checking your rules on each tool call is cheaper.
+- `hero attest verify` re-checks every recorded step, so an edited record shows as altered instead of verified.
+- `hero run` warns when your session shares a runtime it didn't start, and tells you how to keep your own running.
+- `hero setup` asks Codex for its details once per run instead of up to five times.
+- Monitor shows a plain next step instead of an error code when a panel can't load; its 30-day routing line stays correct across a daylight-saving change.
+- The Portal's Agent view shows who made each call.
+- The Claude Code stop-hook log is size-capped.
+- The CLI and setup now call the runtime "Ekamyth Agent OS".
+- **To update,** re-run the installer: `curl -fsSL https://install.ekamyth.ai/install.sh | sh`
+
 ## 18.2.3 (0.1.37rc6) — 2026-12-03 (routing update)
 
 **Savings that hold through a fix**

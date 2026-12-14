@@ -2,6 +2,49 @@
 
 Newest first. Each entry lists what changed for you, in plain words.
 
+## 18.2.5 (0.1.37rc8) — 2026-12-14
+
+**Agents can't approve for themselves**
+- Approving a held action, and changing or revoking an agent's autonomy, need a person. A request made by an agent is refused.
+- The Brain no longer sends secret-shaped text from a saved run, or an internal machine identifier, to your model provider.
+
+**Safety checks**
+- Fewer harmless commands are held for your approval.
+- A commit message that contains `$`, a backtick or a lone `/` is no longer mistaken for a file path and refused.
+- A relative path with `*` in it is no longer mistaken for a read of another program's environment.
+- An ordinary Python edit that reads a file, changes the text with `.replace` on a later line and writes it back is no longer refused. A very long Python one-liner can no longer stall the check: past a fixed limit it is held for you.
+- When Agent OS refuses a call, it names your next step. `hero govern level` shows the posture you are really in.
+- In Codex, text an agent types into a running command now goes through the same dangerous-command check as the command itself.
+- On Linux, a command that names a process's environment file (`/proc/<pid>/environ`, where the keys a program started with can sit) is refused, including the agent's own.
+
+**Install and setup**
+- The installer refuses to install in the Mac's Guest login, which erases everything at logout, and says so in one sentence. Install from your own Mac user account.
+- When a Python package step fails, the installer shows the real error instead of hiding it.
+- The installer never compiles packages from source on your machine.
+- The installer stops with an error if it can't download its file list, instead of carrying on.
+- `hero setup --proxy` accepts `localhost` and `[::1]` and points your agents at the address the proxy really listens on.
+- When an agent's route points at a stopped proxy, `hero setup` prints the fix command with that route's own port.
+- `hero setup` no longer says "proxy not running?" while the proxy is answering.
+- `hero setup --undo` can no longer hang on the system's service manager.
+
+**Your Agent OS home**
+- `hero status` tells you, the person, when your Agent OS home has been moved with the `HERO_HOME` override: agent and person records are not kept apart there. Your agents' own status does not show this.
+
+**Codex**
+- When the model provider fails or cuts short a Codex response, Agent OS reports the provider's reason instead of a generic stream error.
+- `hero attest export` works on a machine where Codex hooks ran. It used to refuse with "sealed record contains private content".
+
+**Smaller fixes**
+- `hero models setup` asks before it starts Ollama, not only before it downloads or installs anything.
+- `--json` is honoured, or clearly refused, on `hero features` and `hero schedule run`.
+- The `hero verdict` retry hint no longer shows a dollar amount.
+
+**Known issues**
+- The three known issues from 18.2.4 have no verified fix in this release: in some cases an agent can lift its own pause; `hero kill` can fail when `/usr/sbin` is not on your PATH; and `hero ps` can show a paused session as "open". Until a fix ships, use kill rather than pause, start Agent OS from a normal Terminal window, and treat "open" in `hero ps` as possibly paused.
+- A process-environment read spelled indirectly (built at run time, or with unusual quoting) is not yet refused; a fix is in progress.
+
+- **To update,** re-run the installer: `curl -fsSL https://install.ekamyth.ai/install.sh | sh`
+
 ## 18.2.4 (0.1.37rc7) — 2026-12-08
 
 **Kill means kill: stop, pause and see your agents**

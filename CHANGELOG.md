@@ -4,18 +4,35 @@ Newest first. Each entry lists what changed for you, in plain words.
 
 ## 18.2.5 (0.1.37rc8) — 2026-12-14
 
+548 changes were merged into our codebase between 18.2.4 and 18.2.5; about 50 of them change what you see and use.
+
+**New models**
+- Fable 5.2 is now supported.
+- The cost meter now prices 16 more models: GPT-6.2 Astra and Sol, GPT-6.1 Sol and Terra, GPT-5.5, 5.4 and 5.2 Pro, GPT-5 Search, Gemini 4 Carbon, Neon, Hydrogen and Argon, Gemini 3.8 and 3.6 Flash, Omni 1.2 Flash and Gemini 3.1 Flash Lite. Cached input is priced too. Where a provider lists no price, it says "no price" instead of $0.00.
+
 **Agents can't approve for themselves**
 - Approving a held action, and changing or revoking an agent's autonomy, need a person. A request made by an agent is refused.
 - The Brain no longer sends secret-shaped text from a saved run, or an internal machine identifier, to your model provider.
+- With telemetry switched off, nothing starts that could send it.
 
-**Safety checks**
+**Safety checks: fewer false holds, nothing weakened**
 - Fewer harmless commands are held for your approval.
 - A commit message that contains `$`, a backtick or a lone `/` is no longer mistaken for a file path and refused.
 - A relative path with `*` in it is no longer mistaken for a read of another program's environment.
 - An ordinary Python edit that reads a file, changes the text with `.replace` on a later line and writes it back is no longer refused. A very long Python one-liner can no longer stall the check: past a fixed limit it is held for you.
+- Writing quoted text to an ordinary file is no longer refused, unless that file could later be run, or the text contains an apostrophe (see Known issues). Shell comments such as `# it's` no longer cause false refusals.
+- In Codex, a plain read of named, non-secret files in your Agent OS home is no longer held.
+- When a check runs out of time after it has already found a reason to refuse, it keeps the refusal instead of reporting that it could not finish.
 - When Agent OS refuses a call, it names your next step. `hero govern level` shows the posture you are really in.
 - In Codex, text an agent types into a running command now goes through the same dangerous-command check as the command itself.
 - On Linux, a command that names a process's environment file (`/proc/<pid>/environ`, where the keys a program started with can sit) is refused, including the agent's own.
+
+**Cost you can trust**
+- Calls paid for by your subscription show as a list-price estimate, not as money you spent.
+- Demo rows never count toward your spend.
+- `hero route census` gives an exact 24-hour call count, and explains an empty log when the proxy runs in the foreground.
+- `hero route --classes` refuses a damaged meter instead of showing an empty mix. The usage report checks `--days` and `--source`, and its rate card covers the models you actually used.
+- A local model call with no tokens is recorded at $0.
 
 **Install and setup**
 - The installer refuses to install in the Mac's Guest login, which erases everything at logout, and says so in one sentence. Install from your own Mac user account.
@@ -24,24 +41,35 @@ Newest first. Each entry lists what changed for you, in plain words.
 - The installer stops with an error if it can't download its file list, instead of carrying on.
 - `hero setup --proxy` accepts `localhost` and `[::1]` and points your agents at the address the proxy really listens on.
 - When an agent's route points at a stopped proxy, `hero setup` prints the fix command with that route's own port.
-- `hero setup` no longer says "proxy not running?" while the proxy is answering.
+- `hero setup` no longer says "proxy not running?" while the proxy is answering, and reports a route as written only when it really was.
 - `hero setup --undo` can no longer hang on the system's service manager.
+- Redeeming an Install id names the real error (403, 404 or a server error).
+- `hero models setup` asks before it starts Ollama, not only before it downloads or installs anything, and refuses an unsupported model before installing anything.
+
+**Brain, trace, attest and backup**
+- `hero brain resume` prints readable lines (`--json` keeps the full bundle), and when Brain is not set up it says which default files load.
+- A Hero block you edited by hand is kept, not overwritten.
+- `hero trace show` shortens long step lists and points to `--json` for the full list. Trace and route reads no longer time out on a busy machine.
+- `hero attest export` works on a machine where Codex hooks ran (it used to refuse with "sealed record contains private content"), and `--since` checks its date.
+- `hero backup` prints the archive's sha256, restores into the right home when `HERO_HOME` is set, and states that credentials are not included.
+- The MCP server enforces the JSON-RPC rules, caps an incoming request at 4 MiB, and has `hero mcp serve --help`.
 
 **Your Agent OS home**
 - `hero status` tells you, the person, when your Agent OS home has been moved with the `HERO_HOME` override: agent and person records are not kept apart there. Your agents' own status does not show this.
 
 **Codex**
 - When the model provider fails or cuts short a Codex response, Agent OS reports the provider's reason instead of a generic stream error.
-- `hero attest export` works on a machine where Codex hooks ran. It used to refuse with "sealed record contains private content".
 
 **Smaller fixes**
-- `hero models setup` asks before it starts Ollama, not only before it downloads or installs anything.
-- `--json` is honoured, or clearly refused, on `hero features` and `hero schedule run`.
+- `--json` is honoured, or clearly refused, on `hero features` and `hero schedule run`. `hero schedule` refuses arguments it does not take.
+- `hero record add` refuses an empty field or value.
+- Views show "unknown" or "?" where a number isn't known, instead of a false 0.
 - The `hero verdict` retry hint no longer shows a dollar amount.
 
 **Known issues**
 - The three known issues from 18.2.4 have no verified fix in this release: in some cases an agent can lift its own pause; `hero kill` can fail when `/usr/sbin` is not on your PATH; and `hero ps` can show a paused session as "open". Until a fix ships, use kill rather than pause, start Agent OS from a normal Terminal window, and treat "open" in `hero ps` as possibly paused.
 - A process-environment read spelled indirectly (built at run time, or with unusual quoting) is not yet refused; a fix is in progress.
+- Text with an apostrophe inside double quotes can still be refused in some commands (for example `echo` or `gh pr create`); a fix is in progress.
 
 - **To update,** re-run the installer: `curl -fsSL https://install.ekamyth.ai/install.sh | sh`
 

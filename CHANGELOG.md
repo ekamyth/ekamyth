@@ -2,6 +2,53 @@
 
 Newest first. Each entry lists what changed for you, in plain words.
 
+## 18.2.7 (0.1.37rc10) — 2026-12-18
+
+170 changes were merged into our codebase between 18.2.6 and 18.2.7.
+
+**Govern: fewer gaps, fewer false stops**
+- Govern's self-protection now also catches zsh brace patterns, such as {a,b}, that point at its own rule and hook files.
+- Secrets written only in hex digits, such as some API keys and tokens, are now recognised as secrets. This closes the 18.2.5 and 18.2.6 known issue.
+- The compliance judge now follows your routing limits: local-only and denied-provider settings apply to its calls too.
+- An approval that was revoked or has expired can no longer authorise a write.
+- An agent can no longer drop Agent OS limits by relaunching itself through the `hero` wrapper or by passing its environment through a runner. This closes the 18.2.6 known issue about launching an agent with protections off.
+- Fewer false stops: self-protection no longer treats `/` or your whole home folder as a protected folder, and messages between your agent sessions are no longer held as encoded data.
+
+**Smarter rule checks**
+- A preference addressed to you in CLAUDE.md or AGENTS.md, such as "don't summarize at the end", is now treated as guidance for the agent and no longer blocks commands.
+- The rule check on each tool call parses your rules once per process, so it's faster.
+
+**Routing: work keeps moving when a provider is short on capacity**
+- When a provider reports it's at capacity, Route pauses that model for 30 minutes and then tries it again. Capacity is treated as load, not failure, so the pause never escalates.
+- Tier-first routing picks by capability: a job can run on any provider's model that meets its kind's capability floor.
+- A blocked model is never served by a capability pick, and a model marked request-only is never picked automatically.
+- A pooled request slot is no longer lost when a provider asks Agent OS to cool down.
+
+**Faster and steadier**
+- Tool calls no longer pause for about 30 seconds on a new install.
+- Rolling back an update now restarts the Agent OS proxy, so the older version is really the one running.
+- A check at startup now has a total time limit, so it can't hang a session.
+
+**Jobs**
+- Jobs are on by default. Start a job with `hero job start <job> --contract <file>`, and confirm it yourself with `hero job confirm <job>`; an agent can't confirm a job for you. To turn Jobs off, set `HERO_VERDICT_JOB_CONTRACT_OFF=1`.
+
+**Privacy**
+- The usage beacon is on by default. Before this release the background proxy ignored the off switch. Now `hero beacon off` turns it off for every Ekamyth process, the background proxy included; `hero beacon status` shows the setting and `hero beacon on` turns it back on.
+
+**Attest**
+- Attest now checks the computer's clock before stamping a record, and refuses to stamp when the clock has been set back or its time can't be trusted.
+
+**Known issues**
+- A known issue in proof-signature verification is fixed in the next release.
+- Rules are only checked if you write them in CLAUDE.md or AGENTS.md, approve them and turn rule checks on. A rule you only say in chat isn't checked in this release. Add it to CLAUDE.md or AGENTS.md instead.
+- An agent that writes a script and then runs it by path (python3 x.py, bash x.sh) is not yet inspected by the self-protection guard.
+- If another Agent OS process on the same machine is using some of its local data at the same moment, a tool call can pause for up to about 16 seconds, and starting `hero claude` or `hero codex` can wait about 30 seconds and then stop with a refusal instead of starting. Nothing is allowed that should not be: it is a delay, then a refusal. This is separate from the everyday 30-second pause on tool calls, which is fixed in this release.
+- Agent OS supports one person's account per computer. On a shared or multi-user machine, another OS account could send model requests through your running proxy, using your provider key. Don't run Agent OS for more than one account on the same machine yet.
+- In the default builder setting, an agent can still archive or copy a whole credential folder such as `~/.ssh` or `~/.aws` with tar, zip or `cp -r`. A fix is in progress.
+- The customer edition ships a few internal modules it doesn't use: two central routing-policy update modules and two credential-pool helpers. None of them run in normal use. They're removed in a later release. They were also in 18.2.5 and 18.2.6.
+
+- **To update,** re-run the installer: `curl -fsSL https://install.ekamyth.ai/install.sh | sh`
+
 ## 18.2.5 (0.1.37rc8) — 2026-12-14
 
 548 changes were merged into our codebase between 18.2.4 and 18.2.5; about 50 of them change what you see and use.

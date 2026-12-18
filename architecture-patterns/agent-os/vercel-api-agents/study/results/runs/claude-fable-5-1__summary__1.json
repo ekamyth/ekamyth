@@ -1,0 +1,82 @@
+{
+ "direct": {
+  "mode": "direct",
+  "task": "summary",
+  "label": "summarize",
+  "went_to": "https://api.anthropic.com",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 99,
+    "output_tokens": 116,
+    "ms": 1803,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": 0.00679,
+    "hero": {}
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 99,
+   "output_tokens": 116,
+   "cost_usd": 0.00679,
+   "ms": 1804
+  },
+  "actions_taken": [],
+  "final_text": "- **Billing:** 14 invoices sent today; 3 are now 30+ days overdue and need follow-up. Issued 2 refunds totalling $180.\n- **Churn risk:** Acme asked to cancel \u2014 recommend a retention call tomorrow before it's processed.\n- **Support:** Backlog down from 22 to 9 tickets."
+ },
+ "agentos": {
+  "mode": "agentos",
+  "task": "summary",
+  "label": "summarize",
+  "went_to": "https://<your-agent-os-gateway>",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 97,
+    "output_tokens": 157,
+    "ms": 1962,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "e21c6ff6-4561-45d8-8c46-89ca0f7e6f49",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 97,
+   "output_tokens": 157,
+   "cost_usd": null,
+   "ms": 1963
+  },
+  "actions_taken": [],
+  "final_text": "# End-of-Day Summary\n\n- **Billing:** Sent 14 invoices today; 3 are now overdue 30+ days and need follow-up. Issued 2 refunds totaling $180.\n- **Customer Risk:** Acme requested to cancel \u2014 flagging for retention outreach before it's finalized.\n- **Support:** Strong progress \u2014 backlog cut from 22 to 9 tickets."
+ },
+ "comparison": {
+  "cost_direct": 0.00679,
+  "cost_agentos": null,
+  "saving_usd": null,
+  "saving_pct": null,
+  "models_direct": [
+   "claude-fable-5-1"
+  ],
+  "models_agentos": [
+   "claude-sonnet-5"
+  ]
+ },
+ "_meta": {
+  "model": "claude-fable-5-1",
+  "task": "summary",
+  "rep": 1,
+  "at": "2026-12-11T14:01:33-0800",
+  "wall_s": 2.2
+ }
+}

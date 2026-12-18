@@ -1,0 +1,8 @@
+{
+  "name": "agentos-vercel-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}

@@ -1,0 +1,82 @@
+{
+ "direct": {
+  "mode": "direct",
+  "task": "summary",
+  "label": "summarize",
+  "went_to": "https://api.anthropic.com",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 99,
+    "output_tokens": 152,
+    "ms": 2112,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": 0.00859,
+    "hero": {}
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 99,
+   "output_tokens": 152,
+   "cost_usd": 0.00859,
+   "ms": 2112
+  },
+  "actions_taken": [],
+  "final_text": "**End-of-Day Note**\n\n- **Billing:** 14 invoices went out today; 3 remain overdue past 30 days and need follow-up. Issued 2 refunds totalling $180.\n- **Churn risk:** Acme has asked to cancel \u2014 recommend a call tomorrow to understand why and see if we can retain them.\n- **Support:** Backlog cut from 22 to 9 tickets \u2014 good progress, should be fully cleared by tomorrow."
+ },
+ "agentos": {
+  "mode": "agentos",
+  "task": "summary",
+  "label": "summarize",
+  "went_to": "https://<your-agent-os-gateway>",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 97,
+    "output_tokens": 164,
+    "ms": 1837,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "6101f0e9-1b4b-4e1c-bc8e-37d2f3f7a611",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 97,
+   "output_tokens": 164,
+   "cost_usd": null,
+   "ms": 1837
+  },
+  "actions_taken": [],
+  "final_text": "# End-of-Day Summary\n\n- **Billing:** Sent 14 invoices today; 3 are now overdue 30+ days and need follow-up. Issued 2 refunds totaling $180.\n- **Customer Risk:** Acme requested to cancel \u2014 flagging for a retention conversation before it's finalized.\n- **Support:** Strong progress \u2014 backlog dropped from 22 to 9 tickets."
+ },
+ "comparison": {
+  "cost_direct": 0.00859,
+  "cost_agentos": null,
+  "saving_usd": null,
+  "saving_pct": null,
+  "models_direct": [
+   "claude-fable-5-1"
+  ],
+  "models_agentos": [
+   "claude-sonnet-5"
+  ]
+ },
+ "_meta": {
+  "model": "claude-fable-5-1",
+  "task": "summary",
+  "rep": 2,
+  "at": "2026-12-11T14:01:35-0800",
+  "wall_s": 2.4
+ }
+}

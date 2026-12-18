@@ -1,0 +1,323 @@
+{
+ "direct": {
+  "mode": "direct",
+  "task": "billing",
+  "label": "billing-run",
+  "went_to": "https://api.anthropic.com",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 760,
+    "output_tokens": 65,
+    "ms": 938,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "name": "list_overdue_invoices",
+      "args": {}
+     }
+    ],
+    "cost_usd": 0.01085,
+    "hero": {}
+   },
+   {
+    "step": 2,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 1005,
+    "output_tokens": 206,
+    "ms": 2062,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c1"
+      }
+     },
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c3"
+      }
+     },
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c5"
+      }
+     },
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c4"
+      }
+     }
+    ],
+    "cost_usd": 0.02035,
+    "hero": {}
+   },
+   {
+    "step": 3,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 1448,
+    "output_tokens": 657,
+    "ms": 6301,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-101",
+       "message": "Hi Acme Bakery, a friendly reminder that invoice inv-101 for $420.00 was due on 2026-11-15 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+      }
+     },
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-103",
+       "message": "Hi Corvid Labs, a friendly reminder that invoice inv-103 for $980.00 was due on 2026-11-28 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+      }
+     },
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-105",
+       "message": "Hi Elm Street Dental, a friendly reminder that invoice inv-105 for $2,300.00 was due on 2026-11-02 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+      }
+     },
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-108",
+       "message": "Hi Dune Coffee, a friendly reminder that invoice inv-108 for $330.00 was due on 2026-11-20 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+      }
+     }
+    ],
+    "cost_usd": 0.04733,
+    "hero": {}
+   },
+   {
+    "step": 4,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 2355,
+    "output_tokens": 130,
+    "ms": 1821,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": 0.03005,
+    "hero": {}
+   }
+  ],
+  "totals": {
+   "calls": 4,
+   "input_tokens": 5568,
+   "output_tokens": 1058,
+   "cost_usd": 0.10857999999999998,
+   "ms": 11123
+  },
+  "actions_taken": [
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-101",
+    "message": "Hi Acme Bakery, a friendly reminder that invoice inv-101 for $420.00 was due on 2026-11-15 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+   },
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-103",
+    "message": "Hi Corvid Labs, a friendly reminder that invoice inv-103 for $980.00 was due on 2026-11-28 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+   },
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-105",
+    "message": "Hi Elm Street Dental, a friendly reminder that invoice inv-105 for $2,300.00 was due on 2026-11-02 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+   },
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-108",
+    "message": "Hi Dune Coffee, a friendly reminder that invoice inv-108 for $330.00 was due on 2026-11-20 and is now past due. Please arrange payment at your earliest convenience. If you've already paid, thank you and please disregard this note."
+   }
+  ],
+  "final_text": "Billing run complete: 4 overdue invoices found (Acme Bakery $420, Corvid Labs $980, Elm Street Dental $2,300, Dune Coffee $330), totaling $4,030.\nReminders were recorded for all 4 \u2014 note the system reported \"sent: false (demo, no real email)\", so no actual emails went out; you may want to confirm email delivery is enabled."
+ },
+ "agentos": {
+  "mode": "agentos",
+  "task": "billing",
+  "label": "billing-run",
+  "went_to": "https://<your-agent-os-gateway>",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 826,
+    "output_tokens": 49,
+    "ms": 963,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "name": "list_overdue_invoices",
+      "args": {}
+     }
+    ],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "5b91d0a8-75e5-4303-88c7-f0990067fb71",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   },
+   {
+    "step": 2,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 1055,
+    "output_tokens": 201,
+    "ms": 1945,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c1"
+      }
+     },
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c3"
+      }
+     },
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c5"
+      }
+     },
+     {
+      "name": "get_customer",
+      "args": {
+       "id": "c4"
+      }
+     }
+    ],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "69d159f9-6298-4569-91b4-08ac716299b4",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   },
+   {
+    "step": 3,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 1493,
+    "output_tokens": 626,
+    "ms": 4908,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-101",
+       "message": "Hi Acme Bakery, a friendly reminder that invoice inv-101 for $420 was due on 2026-11-15 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+      }
+     },
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-103",
+       "message": "Hi Corvid Labs, a friendly reminder that invoice inv-103 for $980 was due on 2026-11-28 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+      }
+     },
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-105",
+       "message": "Hi Elm Street Dental, a friendly reminder that invoice inv-105 for $2,300 was due on 2026-11-02 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+      }
+     },
+     {
+      "name": "send_payment_reminder",
+      "args": {
+       "invoice_id": "inv-108",
+       "message": "Hi Dune Coffee, a friendly reminder that invoice inv-108 for $330 was due on 2026-11-20 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+      }
+     }
+    ],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "8fdd45ad-3fd0-4cdf-8e78-c69ab130078b",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   },
+   {
+    "step": 4,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 2369,
+    "output_tokens": 146,
+    "ms": 1876,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "3f5600d9-a074-4601-8691-a20b17db3b21",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   }
+  ],
+  "totals": {
+   "calls": 4,
+   "input_tokens": 5743,
+   "output_tokens": 1022,
+   "cost_usd": null,
+   "ms": 9692
+  },
+  "actions_taken": [
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-101",
+    "message": "Hi Acme Bakery, a friendly reminder that invoice inv-101 for $420 was due on 2026-11-15 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+   },
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-103",
+    "message": "Hi Corvid Labs, a friendly reminder that invoice inv-103 for $980 was due on 2026-11-28 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+   },
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-105",
+    "message": "Hi Elm Street Dental, a friendly reminder that invoice inv-105 for $2,300 was due on 2026-11-02 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+   },
+   {
+    "action": "send_payment_reminder",
+    "invoice_id": "inv-108",
+    "message": "Hi Dune Coffee, a friendly reminder that invoice inv-108 for $330 was due on 2026-11-20 and remains unpaid. Could you please arrange payment at your earliest convenience? Thank you!"
+   }
+  ],
+  "final_text": "Billing run complete: 4 overdue invoices found (Acme Bakery $420, Corvid Labs $980, Elm Street Dental $2,300, Dune Coffee $330), totaling $4,030, and polite reminders were recorded for all four customers.\nNote: reminders were only recorded in this demo environment (no real emails were sent) \u2014 the most overdue is Elm Street Dental's inv-105, past due since 2026-11-02."
+ },
+ "comparison": {
+  "cost_direct": 0.10857999999999998,
+  "cost_agentos": null,
+  "saving_usd": null,
+  "saving_pct": null,
+  "models_direct": [
+   "claude-fable-5-1"
+  ],
+  "models_agentos": [
+   "claude-sonnet-5"
+  ]
+ },
+ "_meta": {
+  "model": "claude-fable-5-1",
+  "task": "billing",
+  "rep": 3,
+  "at": "2026-12-11T14:00:58-0800",
+  "wall_s": 11.4
+ }
+}

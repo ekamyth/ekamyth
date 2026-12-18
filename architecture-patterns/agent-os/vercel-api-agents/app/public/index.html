@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing agent — direct vs through Ekamyth Agent OS</title>
+<style>
+  body { background:#0e1116; color:#d6dde6; font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; margin:0; padding:24px; }
+  h1 { font-size:18px; margin:0 0 4px; } p.sub { color:#8b96a5; margin:0 0 20px; }
+  button { background:#1f6feb; color:#fff; border:0; padding:8px 16px; font:inherit; border-radius:4px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .head { display:flex; gap:32px; margin:20px 0; flex-wrap:wrap; }
+  .big { font-size:28px; font-weight:bold; } .lbl { color:#8b96a5; font-size:12px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:900px) { .cols { grid-template-columns:1fr; } }
+  .col { background:#151a21; border:1px solid #262d37; border-radius:6px; padding:14px; overflow-x:auto; }
+  .col h2 { font-size:15px; margin:0 0 4px; } .muted { color:#8b96a5; }
+  table { border-collapse:collapse; width:100%; margin:10px 0; font-size:12px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid #262d37; vertical-align:top; }
+  th { color:#8b96a5; font-weight:normal; }
+  .err { color:#f0883e; } .ok { color:#3fb950; }
+  .hero { color:#8b96a5; font-size:11px; }
+  pre { white-space:pre-wrap; margin:6px 0; }
+</style>
+</head>
+<body>
+<h1>Billing agent — direct vs through Ekamyth Agent OS</h1>
+<p class="sub">The same agent, the same task, the same code. One run calls Anthropic directly; the other goes through the Agent OS gateway. The backend is a mock: no real emails, refunds or deletes.</p>
+<button id="go">Run both</button> <span id="status" class="muted"></span>
+<div id="out"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const usd = (n) => n == null ? "n/a" : "$" + n.toFixed(4);
+
+function runCol(title, r, withOs) {
+  if (r.error && !r.steps) return `<div class="col"><h2>${title}</h2><p class="err">${esc(r.error)}</p></div>`;
+  const rows = r.steps.map((s) => {
+    const tools = (s.tool_calls || []).map((t) => `${esc(t.name)}(${esc(JSON.stringify(t.args))})`).join("<br>");
+    const hero = withOs && (s.hero["x-hero-reason"] || s.hero["x-hero-call-id"])
+      ? `<div class="hero">${s.hero["x-hero-reason"] ? "reason: " + esc(s.hero["x-hero-reason"]) : ""}${s.hero["x-hero-call-id"] ? "<br>call id: " + esc(s.hero["x-hero-call-id"]) : ""}</div>` : "";
+    if (!s.served_model) return `<tr><td>${s.step}</td><td colspan="4" class="err">stopped: status ${esc(s.status)} — ${esc(typeof s.error === "string" ? s.error : JSON.stringify(s.error))}${hero}</td></tr>`;
+    return `<tr><td>${s.step}</td><td>${esc(s.asked_model)} → ${esc(s.served_model)}${hero}</td><td>${s.input_tokens} / ${s.output_tokens}</td><td>${usd(s.cost_usd)}</td><td>${tools || "<span class=muted>none</span>"}</td></tr>`;
+  }).join("");
+  const t = r.totals || {};
+  const acts = (r.actions_taken || []).map((a) => esc(a.action + " " + (a.invoice_id || a.id || ""))).join(", ") || "none";
+  return `<div class="col"><h2>${title}</h2><div class="muted">went to: ${esc(r.went_to)}</div>
+    <table><tr><th>step</th><th>asked → served model</th><th>tokens in / out</th><th>cost</th><th>tools called</th></tr>${rows}</table>
+    <div>totals: ${t.calls} calls · ${t.input_tokens} in / ${t.output_tokens} out tokens · <b>${usd(t.cost_usd)}</b> · ${t.ms} ms</div>
+    <div class="muted">actions on the backend: ${acts}</div>
+    <pre>${esc(r.final_text)}</pre>
+    ${withOs ? `<p class="hero">Every call recorded in a tamper-evident log on the Agent OS gateway.</p>` : ""}</div>`;
+}
+
+$("#go").onclick = async () => {
+  $("#go").disabled = true; $("#status").textContent = "running both agents…"; $("#out").innerHTML = "";
+  try {
+    const res = await fetch("/api/agent?mode=both");
+    const d = await res.json();
+    if (d.error) throw new Error(d.error);
+    const c = d.comparison;
+    const stopped = [d.direct, d.agentos].some((r) => (r.steps || []).some((s) => !s.served_model) || (r.error && !r.steps));
+    $("#out").innerHTML = `<div class="head">
+        <div><div class="lbl">cost without Agent OS</div><div class="big">${usd(c.cost_direct)}</div><div class="muted">${esc(c.models_direct.join(", "))}</div></div>
+        <div><div class="lbl">cost with Agent OS</div><div class="big">${usd(c.cost_agentos)}</div><div class="muted">${esc(c.models_agentos.join(", "))}</div></div>
+        <div><div class="lbl">saving</div><div class="big ok">${c.saving_pct == null ? "n/a" : c.saving_pct.toFixed(0) + "%"}</div><div class="muted">${usd(c.saving_usd)}</div></div>
+      </div>
+      ${stopped ? `<p class="err">One run stopped early (see the step marked "stopped"), so the costs cover different amounts of work.</p>` : ""}
+      <div class="cols">${runCol("Direct to Anthropic", d.direct, false)}${runCol("With Ekamyth Agent OS", d.agentos, true)}</div>`;
+    $("#status").textContent = "";
+  } catch (e) {
+    $("#status").innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  } finally { $("#go").disabled = false; }
+};
+</script>
+</body>
+</html>

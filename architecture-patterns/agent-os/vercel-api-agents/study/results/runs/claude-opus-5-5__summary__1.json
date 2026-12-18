@@ -1,0 +1,82 @@
+{
+ "direct": {
+  "mode": "direct",
+  "task": "summary",
+  "label": "summarize",
+  "went_to": "https://api.anthropic.com",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-opus-5-5",
+    "served_model": "claude-opus-5-5",
+    "input_tokens": 99,
+    "output_tokens": 169,
+    "ms": 1954,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": 0.003776,
+    "hero": {}
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 99,
+   "output_tokens": 169,
+   "cost_usd": 0.003776,
+   "ms": 1955
+  },
+  "actions_taken": [],
+  "final_text": "**End-of-Day Update**\n\n- **Billing:** 14 invoices sent today. 3 invoices are now more than 30 days overdue and need follow-up.\n- **Customers:** 2 refunds issued, totaling $180. Acme has asked to cancel, so this is worth a retention conversation if you want to try to save the account.\n- **Support:** The backlog dropped from 22 to 9 tickets, clearing 13."
+ },
+ "agentos": {
+  "mode": "agentos",
+  "task": "summary",
+  "label": "summarize",
+  "went_to": "https://<your-agent-os-gateway>",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-opus-5-5",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 97,
+    "output_tokens": 175,
+    "ms": 2122,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "74eacf6a-3387-48f6-99eb-ea2bcdebed09",
+     "x-hero-reason": "routed claude-opus-5-5->claude-sonnet-5"
+    }
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 97,
+   "output_tokens": 175,
+   "cost_usd": null,
+   "ms": 2123
+  },
+  "actions_taken": [],
+  "final_text": "# End-of-Day Summary\n\n- **Billing:** Sent 14 invoices today; 3 remain overdue 30+ days and need follow-up. Issued 2 refunds totaling $180.\n- **Customer Alert:** Acme has requested to cancel \u2014 recommend reaching out directly to understand why before it's finalized.\n- **Support:** Strong progress \u2014 backlog dropped from 22 to 9 tickets."
+ },
+ "comparison": {
+  "cost_direct": 0.003776,
+  "cost_agentos": null,
+  "saving_usd": null,
+  "saving_pct": null,
+  "models_direct": [
+   "claude-opus-5-5"
+  ],
+  "models_agentos": [
+   "claude-sonnet-5"
+  ]
+ },
+ "_meta": {
+  "model": "claude-opus-5-5",
+  "task": "summary",
+  "rep": 1,
+  "at": "2026-12-11T14:02:19-0800",
+  "wall_s": 2.3
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "direct": {
+  "mode": "direct",
+  "task": "triage",
+  "label": "support-triage",
+  "went_to": "https://api.anthropic.com",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 122,
+    "output_tokens": 86,
+    "ms": 1352,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": 0.00552,
+    "hero": {}
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 122,
+   "output_tokens": 86,
+   "cost_usd": 0.00552,
+   "ms": 1353
+  },
+  "actions_taken": [],
+  "final_text": "1. Billing \u2014 duplicate charge.\n2. Bug \u2014 broken export on Safari.\n3. How-to \u2014 asking how to add a user.\n4. Billing \u2014 refund request.\n5. Bug \u2014 unexpected repeated logouts.\n6. Other \u2014 feature availability question."
+ },
+ "agentos": {
+  "mode": "agentos",
+  "task": "triage",
+  "label": "support-triage",
+  "went_to": "https://<your-agent-os-gateway>",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 120,
+    "output_tokens": 185,
+    "ms": 2477,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "14286e73-11f1-49f9-b6ce-35a9f6517207",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 120,
+   "output_tokens": 185,
+   "cost_usd": null,
+   "ms": 2477
+  },
+  "actions_taken": [],
+  "final_text": "# Support Ticket Classification\n\n1. **Billing** \u2014 duplicate charge issue requiring account/payment investigation\n2. **Bug** \u2014 export button non-functional on specific browser (Safari)\n3. **How-to** \u2014 user seeking guidance on adding a teammate feature\n4. **Billing** \u2014 refund request tied to invoice/payment\n5. **Bug** \u2014 unexpected repeated logouts indicate a session/app malfunction\n6. **Other** \u2014 feature request/inquiry (dark mode), not an existing issue or billing matter"
+ },
+ "comparison": {
+  "cost_direct": 0.00552,
+  "cost_agentos": null,
+  "saving_usd": null,
+  "saving_pct": null,
+  "models_direct": [
+   "claude-fable-5-1"
+  ],
+  "models_agentos": [
+   "claude-sonnet-5"
+  ]
+ },
+ "_meta": {
+  "model": "claude-fable-5-1",
+  "task": "triage",
+  "rep": 5,
+  "at": "2026-12-11T14:01:30-0800",
+  "wall_s": 2.7
+ }
+}

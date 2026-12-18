@@ -1,0 +1,1 @@
+{"crons": [{"path": "/api/cron", "schedule": "0 16 * * *"}], "functions": {"api/agent.js": {"maxDuration": 300}}}

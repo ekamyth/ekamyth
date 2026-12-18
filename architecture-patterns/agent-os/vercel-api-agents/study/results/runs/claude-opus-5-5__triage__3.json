@@ -1,0 +1,82 @@
+{
+ "direct": {
+  "mode": "direct",
+  "task": "triage",
+  "label": "support-triage",
+  "went_to": "https://api.anthropic.com",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-opus-5-5",
+    "served_model": "claude-opus-5-5",
+    "input_tokens": 122,
+    "output_tokens": 194,
+    "ms": 2328,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": 0.004368,
+    "hero": {}
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 122,
+   "output_tokens": 194,
+   "cost_usd": 0.004368,
+   "ms": 2328
+  },
+  "actions_taken": [],
+  "final_text": "1. **Billing**: duplicate charge on account\n2. **Bug**: export feature broken in Safari\n3. **How-to**: asking how to use team invite feature\n4. **Billing**: refund request\n5. **Bug**: unexpected repeated logouts\n6. **Other**: feature availability question, possibly a feature request"
+ },
+ "agentos": {
+  "mode": "agentos",
+  "task": "triage",
+  "label": "support-triage",
+  "went_to": "https://<your-agent-os-gateway>",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-opus-5-5",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 120,
+    "output_tokens": 134,
+    "ms": 1747,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "6b0fb652-a46e-4e79-8b9c-86f315d96952",
+     "x-hero-reason": "routed claude-opus-5-5->claude-sonnet-5"
+    }
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 120,
+   "output_tokens": 134,
+   "cost_usd": null,
+   "ms": 1747
+  },
+  "actions_taken": [],
+  "final_text": "1. **Billing** \u2014 duplicate charge complaint\n2. **Bug** \u2014 export button non-functional on Safari\n3. **How-to** \u2014 asking steps to add a teammate\n4. **Billing** \u2014 refund request for invoice\n5. **Bug** \u2014 unexpected repeated logouts\n6. **Other** \u2014 feature inquiry/request (dark mode), not a how-to or issue"
+ },
+ "comparison": {
+  "cost_direct": 0.004368,
+  "cost_agentos": null,
+  "saving_usd": null,
+  "saving_pct": null,
+  "models_direct": [
+   "claude-opus-5-5"
+  ],
+  "models_agentos": [
+   "claude-sonnet-5"
+  ]
+ },
+ "_meta": {
+  "model": "claude-opus-5-5",
+  "task": "triage",
+  "rep": 3,
+  "at": "2026-12-11T14:02:17-0800",
+  "wall_s": 2.5
+ }
+}

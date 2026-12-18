@@ -1,0 +1,82 @@
+{
+ "direct": {
+  "mode": "direct",
+  "task": "triage",
+  "label": "support-triage",
+  "went_to": "https://api.anthropic.com",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-fable-5-1",
+    "input_tokens": 122,
+    "output_tokens": 92,
+    "ms": 1547,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": 0.00582,
+    "hero": {}
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 122,
+   "output_tokens": 92,
+   "cost_usd": 0.00582,
+   "ms": 1547
+  },
+  "actions_taken": [],
+  "final_text": "1. **Billing** \u2014 duplicate charge\n2. **Bug** \u2014 button not working in Safari\n3. **How-to** \u2014 asking how to add a user\n4. **Billing** \u2014 refund request\n5. **Bug** \u2014 unexpected repeated logouts\n6. **Other** \u2014 feature availability question"
+ },
+ "agentos": {
+  "mode": "agentos",
+  "task": "triage",
+  "label": "support-triage",
+  "went_to": "https://<your-agent-os-gateway>",
+  "steps": [
+   {
+    "step": 1,
+    "asked_model": "claude-fable-5-1",
+    "served_model": "claude-sonnet-5",
+    "input_tokens": 120,
+    "output_tokens": 136,
+    "ms": 1791,
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "cost_usd": null,
+    "hero": {
+     "x-hero-call-id": "e4ac165f-39a3-49da-9b80-10675daf53a3",
+     "x-hero-reason": "routed claude-fable-5-1->claude-sonnet-5"
+    }
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "input_tokens": 120,
+   "output_tokens": 136,
+   "cost_usd": null,
+   "ms": 1792
+  },
+  "actions_taken": [],
+  "final_text": "1. **Billing** \u2014 duplicate charge complaint\n2. **Bug** \u2014 export button non-functional in Safari\n3. **How-to** \u2014 asking how to add a teammate\n4. **Billing** \u2014 refund request for an invoice\n5. **Bug** \u2014 repeated unexpected logouts\n6. **Other** \u2014 feature request/inquiry (dark mode)"
+ },
+ "comparison": {
+  "cost_direct": 0.00582,
+  "cost_agentos": null,
+  "saving_usd": null,
+  "saving_pct": null,
+  "models_direct": [
+   "claude-fable-5-1"
+  ],
+  "models_agentos": [
+   "claude-sonnet-5"
+  ]
+ },
+ "_meta": {
+  "model": "claude-fable-5-1",
+  "task": "triage",
+  "rep": 4,
+  "at": "2026-12-11T14:01:28-0800",
+  "wall_s": 2.0
+ }
+}
